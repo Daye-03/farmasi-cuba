@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Search, ShoppingBag, Truck } from "lucide-react";
 import { FarmasiLogo } from "../logo-farmasi";
+import { Button } from "../ui/button";
 // import { FarmasiLogo } from "@/components/ui/farmasi-logo";
 
 export function Header() {
@@ -66,7 +67,7 @@ export function Header() {
 
           {/* Botones */}
           <div className="absolute right-4 top-3 flex shrink-0 items-center gap-2 sm:right-6 lg:static">
-            <Link
+            {/* <Link
               href="/#contacto"
               className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-xs font-semibold shadow-sm transition-colors hover:bg-accent"
             >
@@ -76,18 +77,20 @@ export function Header() {
                 aria-hidden="true"
               />
               <span>Entregas</span>
-            </Link>
-
-            <Link
-              href="/pedido"
-              aria-label="Abrir carrito"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-3 py-2 text-white shadow-sm transition-colors hover:bg-brand-primary/90"
-            >
-              <ShoppingBag size={17} aria-hidden="true" />
-              <span className="rounded-full bg-brand-yellow px-1.5 py-0.5 text-[11px] font-bold text-stone-900">
-                0
-              </span>
-            </Link>
+            </Link> */}
+            <Button className="rounded-full py-5 px-3">
+                <Link
+                href="/pedido"
+                aria-label="Abrir carrito"
+                className="inline-flex items-center gap-2"
+              >
+                <ShoppingBag size={17} aria-hidden="true" />
+                <span className="rounded-full bg-brand-yellow px-1.5 py-0.5 text-[11px] font-bold text-stone-900">
+                  0
+                </span>
+              </Link>
+            </Button>
+            
           </div>
 
         </div>
