@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { CatalogPreviewCard } from "@/components/products/catalog-preview-card";
+import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
 
 const catalogProducts = [
@@ -87,7 +87,7 @@ export function CatalogPreviewSection() {
       {/* Productos */}
       <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {catalogProducts.map((product) => (
-          <CatalogPreviewCard
+          <ProductCard
             key={product.id}
             name={product.name}
             category={product.category}
@@ -100,15 +100,11 @@ export function CatalogPreviewSection() {
 
       {/* Acceso al catálogo completo */}
       <div className="flex justify-center pt-2">
-
-        <Button className="rounded-full py-4 px-6">
-            <Link
-            href="/catalogo"
-            className="inline-flex items-center justify-center gap-1"
-            >
+        <Button className="rounded-full px-6 py-4">
+          <Link href="/catalogo">
             Ver catálogo completo
             <ArrowRight size={17} />
-            </Link>
+          </Link>
         </Button>
       </div>
     </section>

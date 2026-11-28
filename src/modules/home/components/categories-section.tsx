@@ -5,27 +5,27 @@ import Link from "next/link";
 const categories = [
   {
     name: "Maquillaje",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/maquillaje.jpg",
   },
   {
     name: "Skincare",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/skincare.jpg",
   },
   {
     name: "Cabello",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/cabello.jpg",
   },
   {
     name: "Perfumes",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/perfumes.jpg",
   },
   {
     name: "Corporal",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/corporal.jpg",
   },
   {
     name: "Nutriplus",
-    image: "/images/banner-farmasi.jpg",
+    image: "/images/categories/nutriplus.jpg",
   },
 ];
 

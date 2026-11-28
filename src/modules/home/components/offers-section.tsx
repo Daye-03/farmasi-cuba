@@ -153,15 +153,19 @@ export function OffersSection() {
         className="flex items-stretch gap-4 overflow-x-auto scroll-smooth pb-3"
       >
         {featuredProducts.map((product) => (
-          <ProductCard
+          <div
             key={product.id}
-            name={product.name}
-            image={product.image}
-            price={product.price}
-            originalPrice={product.originalPrice}
-            badge={product.badge}
-            available={true}
-          />
+            className="w-44 shrink-0 sm:w-48 lg:w-56"
+          >
+            <ProductCard
+              name={product.name}
+              image={product.image}
+              price={product.price}
+              originalPrice={product.originalPrice}
+              badge={product.badge}
+              available={true}
+            />
+          </div>
         ))}
       </div>
 

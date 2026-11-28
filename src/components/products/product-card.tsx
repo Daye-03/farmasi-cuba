@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Plus } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ interface ProductCardProps {
   image: string;
   price: number;
   originalPrice?: number;
+  category?: string;
   badge?: string;
   available?: boolean;
   onAdd?: () => void;
@@ -20,30 +21,28 @@ export function ProductCard({
   image,
   price,
   originalPrice,
+  category,
   badge,
   available = true,
   onAdd,
 }: ProductCardProps) {
   return (
-    <Card className="w-44 shrink-0 gap-0 rounded-2xl py-0 sm:w-48 lg:w-56">
-      {/* Imagen */}
+<Card className="flex h-full w-full min-w-0 flex-col gap-0 overflow-hidden rounded-2xl py-0">      {/* Imagen */}
       <div className="relative aspect-square overflow-hidden bg-muted">
         <Image
           src={image}
           alt={name}
           fill
           sizes="(max-width: 640px) 176px, (max-width: 1023px) 192px, 224px"
-          className="object-cover transition-transform duration-300 hover:scale-105"
+          className="object-cover transition-transform duration-300 hover:scale-105 shadow-2xl"
         />
 
-        {/* Etiqueta */}
         {badge && (
           <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-xs font-bold text-stone-900 shadow-sm">
             {badge}
           </span>
         )}
 
-        {/* Disponibilidad */}
         <span
           className={`absolute right-2 top-2 rounded-full px-2 py-1 text-[10px] font-semibold ${
             available
@@ -53,22 +52,16 @@ export function ProductCard({
         >
           {available ? "Disponible" : "Agotado"}
         </span>
-
-        {/* Añadir al pedido */}
-        <Button
-          type="button"
-          size="icon"
-          disabled={!available}
-          onClick={onAdd}
-          aria-label={`Añadir ${name} al pedido`}
-          className="absolute bottom-2 right-2 size-9 rounded-full shadow-md"
-        >
-          <Plus size={19} />
-        </Button>
       </div>
 
       {/* Información */}
-      <CardContent className="flex flex-col gap-2 p-3">
+      <CardContent className="flex flex-1 flex-col gap-2 p-3 ">
+        {category && (
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            {category}
+          </span>
+        )}
+
         <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-foreground">
           {name}
         </h3>
@@ -84,6 +77,18 @@ export function ProductCard({
             </span>
           )}
         </div>
+
+        {/* Botón */}
+        <Button
+          type="button"
+          disabled={!available}
+          onClick={onAdd}
+          className="mt-auto w-full rounded-full"
+          size="sm"
+        >
+          <ShoppingCart size={16} />
+          Añadir
+        </Button>
       </CardContent>
     </Card>
   );
