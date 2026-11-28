@@ -101,7 +101,7 @@ export function CatalogPreviewSection() {
       {/* Acceso al catálogo completo */}
       <div className="flex justify-center pt-2">
         <Button className="rounded-full px-6 py-4">
-          <Link href="/catalogo">
+          <Link href="/catalogo" className="flex items-center gap-2">
             Ver catálogo completo
             <ArrowRight size={17} />
           </Link>
