@@ -55,7 +55,7 @@ export function ProductCard({
       </div>
 
       {/* Información */}
-      <CardContent className="flex flex-1 flex-col gap-2 p-3 ">
+      <CardContent className="flex flex-1 flex-col gap-2 p-3 border-t border-border">
         {category && (
           <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {category}
