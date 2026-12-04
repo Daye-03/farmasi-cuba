@@ -127,7 +127,7 @@ export function OrderScreen() {
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
-                    <button
+                    <Button
                       type="button"
                       aria-label={`Quitar uno de ${label}`}
                       onClick={() =>
@@ -137,14 +137,16 @@ export function OrderScreen() {
                           item.shade,
                         )
                       }
-                      className="flex size-8 items-center justify-center rounded-full bg-card"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="size-8 rounded-full bg-card"
                     >
                       <Minus size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                     <span className="w-6 text-center font-mono text-sm tabular-nums">
                       {item.quantity}
                     </span>
-                    <button
+                    <Button
                       type="button"
                       aria-label={`Añadir uno de ${label}`}
                       onClick={() =>
@@ -154,10 +156,12 @@ export function OrderScreen() {
                           item.shade,
                         )
                       }
-                      className="flex size-8 items-center justify-center rounded-full bg-card"
+                      variant="ghost"
+                      size="icon-xs"
+                      className="size-8 rounded-full bg-card"
                     >
                       <Plus size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                 </article>
               );
@@ -208,14 +212,12 @@ export function OrderScreen() {
                 ${total.toFixed(2)}
               </span>
             </div>
-            <a
-              href={getWhatsAppUrl(message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-whatsapp px-5 text-center font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+            <Button
+              render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
+              className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white"
             >
               Enviar solicitud por WhatsApp
-            </a>
+            </Button>
           </aside>
         </div>
       )}

@@ -95,19 +95,17 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               </legend>
               <div className="flex flex-wrap gap-2">
                 {product.shades.map((option) => (
-                  <button
+                  <Button
                     key={option}
                     type="button"
                     aria-pressed={shade === option}
                     onClick={() => setShade(option)}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                      shade === option
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card hover:border-primary"
-                    }`}
+                    variant={shade === option ? "default" : "outline"}
+                    size="sm"
+                    className="rounded-full px-4"
                   >
                     {option}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </fieldset>
@@ -115,25 +113,29 @@ export function ProductDetailScreen({ product }: { product: Product }) {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1 rounded-full bg-muted p-1">
-              <button
+              <Button
                 type="button"
                 aria-label="Disminuir cantidad"
                 onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-                className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm"
+                variant="ghost"
+                size="icon"
+                className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Minus size={16} aria-hidden="true" />
-              </button>
+              </Button>
               <span className="w-9 text-center font-mono text-sm font-semibold tabular-nums">
                 {quantity}
               </span>
-              <button
+              <Button
                 type="button"
                 aria-label="Aumentar cantidad"
                 onClick={() => setQuantity((current) => current + 1)}
-                className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm"
+                variant="ghost"
+                size="icon"
+                className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Plus size={16} aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <Button
               type="button"
@@ -143,14 +145,12 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               <ShoppingCart size={17} aria-hidden="true" />
               Añadir al pedido
             </Button>
-            <a
-              href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden min-h-11 items-center justify-center rounded-full bg-brand-whatsapp px-5 font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
+            <Button
+              render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+              className="hidden min-h-11 rounded-full bg-brand-whatsapp px-5 !text-white hover:bg-brand-whatsapp/90 hover:!text-white sm:inline-flex"
             >
               Pedir directo
-            </a>
+            </Button>
           </div>
 
           <section className="rounded-2xl bg-muted/60 p-5">
@@ -185,14 +185,12 @@ export function ProductDetailScreen({ product }: { product: Product }) {
           <ShoppingCart size={17} aria-hidden="true" />
           Añadir al pedido
         </Button>
-        <a
-          href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-whatsapp px-4 font-semibold text-white"
+        <Button
+          render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+          className="min-h-11 rounded-full bg-brand-whatsapp px-4 !text-white hover:bg-brand-whatsapp/90 hover:!text-white"
         >
           WhatsApp
-        </a>
+        </Button>
       </div>
     </main>
   );

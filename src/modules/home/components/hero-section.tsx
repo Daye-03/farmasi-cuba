@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function HeroSection() {
   return (
@@ -55,19 +56,20 @@ export function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/catalogo"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            <Button
+              render={<Link href="/catalogo" />}
+              className="min-h-11 rounded-full px-6"
             >
               Explorar catálogo
               <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/#como-pedir"
-              className="inline-flex min-h-11 items-center rounded-full border border-border px-5 font-semibold text-foreground transition-colors hover:bg-muted"
+            </Button>
+            <Button
+              render={<Link href="/#como-pedir" />}
+              variant="outline"
+              className="min-h-11 rounded-full px-5"
             >
               Cómo pedir
-            </Link>
+            </Button>
           </div>
         </div>
 
@@ -82,13 +84,13 @@ export function HeroSection() {
             </p>
           </div>
 
-          <Link
-            href="/catalogo"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+          <Button
+            render={<Link href="/catalogo" />}
+            className="min-h-11 shrink-0 rounded-full px-6"
           >
             Ver catálogo
             <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          </Button>
         </div>
 
       </div>

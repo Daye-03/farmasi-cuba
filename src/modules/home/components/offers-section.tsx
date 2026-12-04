@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
+import { Button } from "@/components/ui/button";
 import { products } from "@/data/products";
 import { useCart } from "@/modules/cart/cart-provider";
 
@@ -85,34 +86,40 @@ export function OffersSection() {
         <div className="flex shrink-0 items-center gap-3">
           {/* Flechas */}
           <div className="hidden items-center gap-2 sm:flex">
-            <button
+            <Button
               type="button"
               onClick={() => scrollCarousel("left")}
               disabled={!canScrollLeft}
               aria-label="Ver productos anteriores"
-              className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
+              variant="outline"
+              size="icon"
+              className="rounded-full"
             >
               <ChevronLeft size={20} />
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={() => scrollCarousel("right")}
               disabled={!canScrollRight}
               aria-label="Ver productos siguientes"
-              className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-30"
+              variant="outline"
+              size="icon"
+              className="rounded-full"
             >
               <ChevronRight size={20} />
-            </button>
+            </Button>
           </div>
 
-          <Link
-            href="/catalogo"
-            className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:underline"
+          <Button
+            render={<Link href="/catalogo" />}
+            variant="link"
+            size="sm"
+            className="gap-1 px-0 text-primary"
           >
             Ver todas
             <ArrowRight size={16} />
-          </Link>
+          </Button>
         </div>
       </div>
 

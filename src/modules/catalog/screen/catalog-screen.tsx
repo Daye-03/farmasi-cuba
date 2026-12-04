@@ -46,23 +46,21 @@ export function CatalogScreen({
   function renderFilterButton(category: string, mobile = false) {
     const isActive = activeCategory === category;
     return (
-      <button
+      <Button
         key={category}
         type="button"
         aria-pressed={isActive}
         onClick={() => setActiveCategory(category)}
+        variant={isActive ? "default" : "ghost"}
+        size="sm"
         className={`${
           mobile
-            ? "shrink-0 rounded-full px-4 py-2 text-sm"
-            : "w-full rounded-xl px-4 py-3 text-left text-sm"
-        } font-semibold transition-colors ${
-          isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-card text-foreground hover:bg-muted"
-        }`}
+            ? "shrink-0 rounded-full px-4 py-2"
+            : "h-auto w-full justify-start rounded-xl px-4 py-3"
+        } text-sm font-semibold`}
       >
         {category}
-      </button>
+      </Button>
     );
   }
 
@@ -194,20 +192,23 @@ export function CatalogScreen({
       </section>
 
       <div className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-lg items-center justify-between rounded-full border border-border/70 bg-card/95 p-2 shadow-lg backdrop-blur sm:hidden">
-        <Link
-          href="/pedido"
-          className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-foreground"
+        <Button
+          render={<Link href="/pedido" />}
+          variant="ghost"
+          size="sm"
+          className="gap-2 rounded-full px-3"
         >
           <ShoppingBag size={18} className="text-primary" aria-hidden="true" />
           Mi pedido ({itemCount})
-        </Link>
-        <Link
-          href="/pedido"
-          className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        </Button>
+        <Button
+          render={<Link href="/pedido" />}
+          size="sm"
+          className="gap-1 rounded-full px-4"
         >
           Continuar
           <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </Button>
       </div>
     </main>
   );

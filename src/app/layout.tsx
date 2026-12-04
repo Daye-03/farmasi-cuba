@@ -51,6 +51,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={cn(instrumentSans.variable, redHatText.variable, splineSansMono.variable, "font-sans", geist.variable)}
     >
       <body>

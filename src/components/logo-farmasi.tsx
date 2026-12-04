@@ -19,6 +19,7 @@ export function FarmasiLogo({
       width={width}
       height={height}
       className={className}
+      style={{ width: "auto", height: "auto" }}
       priority
     />
   );
