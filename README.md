@@ -1,10 +1,9 @@
 # farmasi-cuba
-Tienda online de productos farmasi
+Catálogo adaptable de productos FARMASI para Cuba. Incluye búsqueda por nombre,
+filtros por categoría, detalle del producto y generación de solicitudes por
+WhatsApp. El pedido se conserva en el navegador.
 
-
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
+## Desarrollo
 
 First, run the development server:
 
@@ -18,11 +17,16 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) para ver el catálogo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuración
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Define `NEXT_PUBLIC_WHATSAPP_NUMBER` en `.env.local` con el número del negocio
+en formato internacional, sin el signo `+` ni espacios. Si no se configura, el
+enlace abre WhatsApp sin destinatario preseleccionado.
+
+Edita la lista de productos, precios, descripciones e imágenes en
+`src/data/products.ts`. Las imágenes deben estar dentro de `public`.
 
 ## Learn More
 

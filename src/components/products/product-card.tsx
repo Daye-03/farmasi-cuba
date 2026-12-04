@@ -1,11 +1,13 @@
+"use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 interface ProductCardProps {
+  slug?: string;
   name: string;
   image: string;
   price: number;
@@ -17,6 +19,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({
+  slug,
   name,
   image,
   price,
@@ -26,67 +29,79 @@ export function ProductCard({
   available = true,
   onAdd,
 }: ProductCardProps) {
+  const productHref = slug ? `/producto/${slug}` : undefined;
+
   return (
-<Card className="flex h-full w-full min-w-0 flex-col gap-0 overflow-hidden rounded-2xl py-0">      {/* Imagen */}
-      <div className="relative aspect-square overflow-hidden bg-muted">
-        <Image
-          src={image}
-          alt={name}
-          fill
-          sizes="(max-width: 640px) 176px, (max-width: 1023px) 192px, 224px"
-          className="object-cover transition-transform duration-300 hover:scale-105 shadow-2xl"
-        />
+    <Card className="flex h-full w-full min-w-0 flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 shadow-sm transition-shadow hover:shadow-md">
+      <div className="relative aspect-square overflow-hidden bg-muted/60">
+        {productHref ? (
+          <Link
+            href={productHref}
+            className="absolute inset-0"
+            aria-label={`Ver ${name}`}
+          >
+            <Image
+              src={image}
+              alt={name}
+              fill
+              sizes="(max-width: 640px) 45vw, (max-width: 1023px) 30vw, 240px"
+              className="object-cover transition-transform duration-300 hover:scale-105"
+            />
+          </Link>
+        ) : (
+          <Image
+            src={image}
+            alt={name}
+            fill
+            sizes="(max-width: 640px) 45vw, (max-width: 1023px) 30vw, 240px"
+            className="object-cover"
+          />
+        )}
 
         {badge && (
-          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-xs font-bold text-stone-900 shadow-sm">
+          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold uppercase text-stone-900 shadow-sm">
             {badge}
           </span>
         )}
-
-        <span
-          className={`absolute right-2 top-2 rounded-full px-2 py-1 text-[10px] font-semibold ${
-            available
-              ? "bg-green-100 text-green-800"
-              : "bg-muted text-muted-foreground"
-          }`}
-        >
+        <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-green-800 shadow-sm">
           {available ? "Disponible" : "Agotado"}
         </span>
       </div>
 
-      {/* Información */}
-      <CardContent className="flex flex-1 flex-col gap-2 p-3 border-t border-border">
+      <CardContent className="flex flex-1 flex-col gap-2 border-t border-border p-3 sm:p-4">
         {category && (
           <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {category}
           </span>
         )}
-
         <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-foreground">
-          {name}
+          {productHref ? (
+            <Link href={productHref} className="hover:text-primary">
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
         </h3>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-base font-bold text-foreground">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="font-mono text-base font-bold text-primary">
             ${price.toFixed(2)}
           </span>
-
           {originalPrice !== undefined && (
             <span className="font-mono text-xs text-muted-foreground line-through">
               ${originalPrice.toFixed(2)}
             </span>
           )}
         </div>
-
-        {/* Botón */}
         <Button
           type="button"
           disabled={!available}
           onClick={onAdd}
+          aria-label={`Añadir ${name} al pedido`}
           className="mt-auto w-full rounded-full"
           size="sm"
         >
-          <ShoppingCart size={16} />
+          <ShoppingCart size={16} aria-hidden="true" />
           Añadir
         </Button>
       </CardContent>

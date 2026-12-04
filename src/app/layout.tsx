@@ -3,12 +3,18 @@ import type { Metadata } from "next";
 import {
   Instrument_Sans,
   Red_Hat_Text,
-  Spline_Sans_Mono, Geist } from "next/font/google";
+  Spline_Sans_Mono,
+  Geist,
+} from "next/font/google";
 
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Header } from "@/components/layout/header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { WhatsAppFloatButton } from "@/components/layout/whatsapp-float-button";
+import { CartProvider } from "@/modules/cart/cart-provider";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
@@ -47,7 +53,14 @@ export default function RootLayout({
       lang="es"
       className={cn(instrumentSans.variable, redHatText.variable, splineSansMono.variable, "font-sans", geist.variable)}
     >
-      <body>{children}</body>
+      <body>
+        <CartProvider>
+          <Header />
+          {children}
+          <SiteFooter />
+          <WhatsAppFloatButton />
+        </CartProvider>
+      </body>
     </html>
   );
 }

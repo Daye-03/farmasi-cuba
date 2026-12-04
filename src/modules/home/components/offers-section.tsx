@@ -5,35 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
-
-const featuredProducts = [
-  {
-    id: 1,
-    name: "Crema facial hidratante",
-    price: 12.50,
-    originalPrice: 16.00,
-    image: "/images/products/crema.jpg",
-    badge: "OFERTA",
-  },
-  {
-    id: 2,
-    name: "Perfume para mujer",
-    price: 18.00,
-    image: "/images/products/producto2.jpg",
-    badge: "NUEVO",
-  },
-  {
-    id: 3,
-    name: "Champú fortalecedor",
-    price: 9.50,
-    originalPrice: 12.00,
-    image: "/images/products/serum.jpg",
-    badge: "OFERTA",
-  },
-];
+import { products } from "@/data/products";
+import { useCart } from "@/modules/cart/cart-provider";
 
 export function OffersSection() {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const { addItem } = useCart();
+  const featuredProducts = products.filter((product) => product.originalPrice);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -158,12 +136,14 @@ export function OffersSection() {
             className="w-44 shrink-0 sm:w-48 lg:w-56"
           >
             <ProductCard
+              slug={product.slug}
               name={product.name}
+              category={product.category}
               image={product.image}
               price={product.price}
               originalPrice={product.originalPrice}
               badge={product.badge}
-              available={true}
+              onAdd={() => addItem(product.id)}
             />
           </div>
         ))}

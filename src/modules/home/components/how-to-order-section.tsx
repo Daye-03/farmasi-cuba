@@ -21,8 +21,7 @@ const steps = [
   {
     number: "3.",
     title: "Coordinamos directo",
-    description:
-      "WhatsApp +53 5 555 1234 · Facebook @FarmasiCubaTienda",
+    description: "Confirmamos disponibilidad, entrega y detalles de tu pedido.",
     icon: MessageCircle,
     iconColor: "text-primary",
   },
@@ -31,9 +30,9 @@ const steps = [
 export function HowToOrderSection() {
   return (
     <section
-      id="contacto"
+      id="como-pedir"
       aria-labelledby="how-to-order-heading"
-      className="flex flex-col gap-4 rounded-lg bg-muted/50 p-5 sm:p-6"
+      className="mx-auto my-6 flex w-full max-w-7xl flex-col gap-5 rounded-2xl bg-muted/50 p-5 sm:p-8 lg:my-10"
     >
       <h2
         id="how-to-order-heading"
