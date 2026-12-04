@@ -156,7 +156,6 @@ export function CatalogScreen({
                     image={product.image}
                     price={product.price}
                     originalPrice={product.originalPrice}
-                    badge={product.badge}
                     onAdd={() => addItem(product.id)}
                   />
                 ))}

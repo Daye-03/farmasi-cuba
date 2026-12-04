@@ -13,7 +13,6 @@ interface ProductCardProps {
   price: number;
   originalPrice?: number;
   category?: string;
-  badge?: string;
   available?: boolean;
   onAdd?: () => void;
 }
@@ -25,11 +24,14 @@ export function ProductCard({
   price,
   originalPrice,
   category,
-  badge,
   available = true,
   onAdd,
 }: ProductCardProps) {
   const productHref = slug ? `/producto/${slug}` : undefined;
+  const discountPercent =
+    originalPrice !== undefined && originalPrice > price
+      ? Math.round(((originalPrice - price) / originalPrice) * 100)
+      : null;
 
   return (
     <Card className="flex h-full w-full min-w-0 flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card py-0 shadow-sm transition-shadow hover:shadow-md">
@@ -58,9 +60,9 @@ export function ProductCard({
           />
         )}
 
-        {badge && (
-          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold uppercase text-stone-900 shadow-sm">
-            {badge}
+        {discountPercent !== null && (
+          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold text-stone-900 shadow-sm">
+            -{discountPercent}%
           </span>
         )}
         <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-green-800 shadow-sm">
