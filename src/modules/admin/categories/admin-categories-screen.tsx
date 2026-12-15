@@ -25,7 +25,7 @@ import {
   demoProductData,
   type AdminCategory,
 } from "@/modules/admin/mock-data";
-import { AppSidebar } from "@/components/common/side-bar";
+
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import {
@@ -34,6 +34,7 @@ import {
 } from "./components/category-form-dialog";
 import { CategoryList } from "./components/category-list";
 import { DeleteCategoryDialog } from "./components/delete-category-dialog";
+import { AppSidebar } from "@/components/common/app-sidebar";
 
 const emptyForm: CategoryForm = { name: "", image: "", imageFile: null };
 

@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const heroBadge = "NUEVO STOCK · HASTA -25%";
 const heroTitle = "Tu belleza FARMASI en Cuba";
@@ -62,19 +62,21 @@ export function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
+              nativeButton={false}
               render={<Link href="/catalogo" />}
               className="min-h-11 rounded-full px-6"
             >
               {primaryAction}
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
-            <Button
+            {/* <Button
+              nativeButton={false}
               render={<Link href="/#como-pedir" />}
               variant="outline"
               className="min-h-11 rounded-full px-5"
             >
               Cómo pedir
-            </Button>
+            </Button> */}
           </div>
         </div>
 

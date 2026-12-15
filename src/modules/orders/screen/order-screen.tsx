@@ -224,11 +224,12 @@ export function OrderScreen() {
               </span>
             </div>
             <Button
+              nativeButton={false}
               render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
               className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white"
             >
               Enviar solicitud por WhatsApp
-            </a>
+            </Button>
             </CardContent>
           </Card>
         </div>

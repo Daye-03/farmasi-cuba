@@ -21,7 +21,6 @@ import {
   demoProductData,
   type AdminProduct,
 } from "@/modules/admin/mock-data";
-import { AppSidebar } from "@/components/common/side-bar";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import { TableProduct } from "./components/table-product";
@@ -31,6 +30,7 @@ import {
   type ProductForm,
 } from "./components/product-form-dialogo";
 import { DeleteProductDialog } from "./components/delete-product-dialogo";
+import { AppSidebar } from "@/components/common/app-sidebar";
 
 
 function getCategoryName(categoryId: number | null) {

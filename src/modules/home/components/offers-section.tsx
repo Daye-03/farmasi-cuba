@@ -112,6 +112,7 @@ export function OffersSection() {
           </div>
 
           <Button
+            nativeButton={false}
             render={<Link href="/catalogo" />}
             variant="link"
             size="sm"

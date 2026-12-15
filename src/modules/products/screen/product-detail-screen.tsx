@@ -146,6 +146,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               Añadir al pedido
             </Button>
             <Button
+              nativeButton={false}
               render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
               className="hidden min-h-11 rounded-full bg-brand-whatsapp px-5 !text-white hover:bg-brand-whatsapp/90 hover:!text-white sm:inline-flex"
             >
@@ -186,6 +187,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
           Añadir al pedido
         </Button>
         <Button
+          nativeButton={false}
           render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
           className="min-h-11 rounded-full bg-brand-whatsapp px-4 !text-white hover:bg-brand-whatsapp/90 hover:!text-white"
         >

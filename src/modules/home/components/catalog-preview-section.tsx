@@ -50,6 +50,7 @@ export function CatalogPreviewSection() {
 
       <div className="flex justify-center pt-1">
         <Button
+          nativeButton={false}
           render={<Link href="/catalogo" />}
           size="sm"
           className="rounded-full px-6"

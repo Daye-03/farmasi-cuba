@@ -53,7 +53,6 @@ export function CatalogScreen({
         variant={isActive ? "default" : "outline"}
         aria-pressed={isActive}
         onClick={() => setActiveCategory(category)}
-        variant={isActive ? "default" : "ghost"}
         size="sm"
         className={`${
           mobile
@@ -196,6 +195,7 @@ export function CatalogScreen({
 
       <div className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-lg items-center justify-between rounded-full border border-border/70 bg-card/95 p-2 shadow-lg backdrop-blur sm:hidden">
         <Button
+          nativeButton={false}
           render={<Link href="/pedido" />}
           variant="ghost"
           size="sm"
@@ -205,6 +205,7 @@ export function CatalogScreen({
           Mi pedido ({itemCount})
         </Button>
         <Button
+          nativeButton={false}
           render={<Link href="/pedido" />}
           size="sm"
           className="gap-1 rounded-full px-4"

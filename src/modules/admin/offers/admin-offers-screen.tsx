@@ -24,7 +24,6 @@ import {
   demoProductDiscountData,
   type AdminOffer,
 } from "@/modules/admin/mock-data";
-import { AppSidebar } from "@/components/common/side-bar";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import {
@@ -39,6 +38,7 @@ import {
   OfferSummaryCard,
   ProductImage,
 } from "./components/offer-display";
+import { AppSidebar } from "@/components/common/app-sidebar";
 
 type ProductFilter = "Todas" | "Con descuento" | "Sin descuento";
 

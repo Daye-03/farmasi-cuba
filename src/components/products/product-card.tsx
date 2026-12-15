@@ -61,9 +61,9 @@ export function ProductCard({
           />
         )}
 
-        {badge && (
+        {discountPercent !== null && (
           <Badge className="absolute left-2 top-2 h-auto rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold uppercase text-stone-900 shadow-sm hover:bg-brand-yellow">
-            {badge}
+            -{discountPercent}%
           </Badge>
         )}
         <Badge

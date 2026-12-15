@@ -22,9 +22,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AppSidebar } from "@/components/common/side-bar";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
+import { AppSidebar } from "@/components/common/app-sidebar";
 
 const recentProducts = products.slice(0, 5);
 const activeOfferCount =
@@ -65,7 +65,7 @@ export function AdminDashboardScreen() {
                     tienda para tus clientes. Este resumen usa información de
                     muestra.
                   </p>
-                  <Button variant='secondary'>
+                  <Button variant='secondary' className="mt-4">
                     <Link
                       href="/admin/productos"
                       className="flex items-center gap-2"

@@ -19,9 +19,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AdminDemoNotice } from "@/components/common/admin-notice";
-import { AppSidebar } from "@/components/common/side-bar";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
+import { AppSidebar } from "@/components/common/app-sidebar";
 
 interface StoreSettings {
   storeName: string;

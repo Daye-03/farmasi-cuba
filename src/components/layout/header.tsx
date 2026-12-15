@@ -5,7 +5,6 @@ import { Search, ShoppingBag } from "lucide-react";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/modules/cart/cart-provider";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function Header() {
@@ -32,6 +31,7 @@ export function Header() {
           </Link>
 
           <Button
+            nativeButton={false}
             render={<Link href="/pedido" />}
             aria-label={`Ver pedido, ${itemCount} productos`}
             className="h-10 shrink-0 gap-2 rounded-full px-4 lg:hidden"
@@ -87,6 +87,7 @@ export function Header() {
           </Link>
           <Button
             type="button"
+            nativeButton={false}
             render={<Link href="/pedido" />}
             aria-label={`Ver pedido, ${itemCount} productos`}
             className="h-10 gap-2 rounded-full px-4"
