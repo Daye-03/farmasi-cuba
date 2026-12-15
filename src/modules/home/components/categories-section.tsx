@@ -29,8 +29,8 @@ export function CategoriesSection() {
               <Image
                 src={category.image}
                 alt=""
-                fill
-                sizes="(max-width: 1023px) 64px, 96px"
+                width={96}
+                height={96}
                 className="object-cover"
               />
             </div>

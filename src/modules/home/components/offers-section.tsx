@@ -111,13 +111,15 @@ export function OffersSection() {
             </Button>
           </div>
 
-          <Link
-            href="/catalogo"
-            className="flex items-center gap-1 text-sm font-semibold text-primary transition-colors hover:underline"
+          <Button
+            render={<Link href="/catalogo" />}
+            variant="link"
+            size="sm"
+            className="gap-1 px-0 text-primary"
           >
             Ver todas
             <ArrowRight size={16} />
-          </Link>
+          </Button>
         </div>
       </div>
 
@@ -147,7 +149,6 @@ export function OffersSection() {
               image={product.image}
               price={product.price}
               originalPrice={product.originalPrice}
-              badge={product.badge}
               onAdd={() => addItem(product.id)}
             />
           </div>

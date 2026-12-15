@@ -145,14 +145,12 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               <ShoppingCart size={17} aria-hidden="true" />
               Añadir al pedido
             </Button>
-            <a
-              href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden min-h-11 items-center justify-center rounded-full bg-brand-whatsapp px-5 font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
+            <Button
+              render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+              className="hidden min-h-11 rounded-full bg-brand-whatsapp px-5 !text-white hover:bg-brand-whatsapp/90 hover:!text-white sm:inline-flex"
             >
               Pedir directo
-            </a>
+            </Button>
           </div>
 
           <section className="rounded-2xl bg-muted/60 p-5">
@@ -187,14 +185,12 @@ export function ProductDetailScreen({ product }: { product: Product }) {
           <ShoppingCart size={17} aria-hidden="true" />
           Añadir al pedido
         </Button>
-        <a
-          href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-whatsapp px-4 font-semibold text-white"
+        <Button
+          render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+          className="min-h-11 rounded-full bg-brand-whatsapp px-4 !text-white hover:bg-brand-whatsapp/90 hover:!text-white"
         >
           WhatsApp
-        </a>
+        </Button>
       </div>
     </main>
   );

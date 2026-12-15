@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
+import { Button } from "@/components/ui/button";
 import { products } from "@/data/products";
 import { useCart } from "@/modules/cart/cart-provider";
 
@@ -42,20 +43,20 @@ export function CatalogPreviewSection() {
             image={product.image}
             price={product.price}
             originalPrice={product.originalPrice}
-            badge={product.badge}
             onAdd={() => addItem(product.id)}
           />
         ))}
       </div>
 
       <div className="flex justify-center pt-1">
-        <Link
-          href="/catalogo"
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        <Button
+          render={<Link href="/catalogo" />}
+          size="sm"
+          className="rounded-full px-6"
         >
           Ver catálogo completo
           <ArrowRight size={17} aria-hidden="true" />
-        </Link>
+        </Button>
       </div>
     </section>
   );

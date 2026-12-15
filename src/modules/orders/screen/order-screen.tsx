@@ -223,11 +223,9 @@ export function OrderScreen() {
                 ${total.toFixed(2)}
               </span>
             </div>
-            <a
-              href={getWhatsAppUrl(message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-whatsapp px-5 text-center font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+            <Button
+              render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
+              className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white"
             >
               Enviar solicitud por WhatsApp
             </a>

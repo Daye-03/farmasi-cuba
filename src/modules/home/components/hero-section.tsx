@@ -61,13 +61,20 @@ export function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/catalogo"
-              className={buttonVariants({ className: "h-11 rounded-full px-5" })}
+            <Button
+              render={<Link href="/catalogo" />}
+              className="min-h-11 rounded-full px-6"
             >
               {primaryAction}
               <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            </Button>
+            <Button
+              render={<Link href="/#como-pedir" />}
+              variant="outline"
+              className="min-h-11 rounded-full px-5"
+            >
+              Cómo pedir
+            </Button>
           </div>
         </div>
 
