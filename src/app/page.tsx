@@ -1,4 +1,3 @@
-
 import { CategoriesSection } from "@/modules/home/components/categories-section";
 import { HeroSection } from "@/modules/home/components/hero-section";
 import { OffersSection } from "@/modules/home/components/offers-section";
@@ -8,11 +7,11 @@ import { HowToOrderSection } from "@/modules/home/components/how-to-order-sectio
 export default function Home() {
   return (
     <main>
-        <HeroSection />
-        <CategoriesSection />
-        <OffersSection />
-        <CatalogPreviewSection />
-        <HowToOrderSection />
+      <HeroSection />
+      <CategoriesSection />
+      <OffersSection />
+      <CatalogPreviewSection />
+      <HowToOrderSection />
     </main>
   );
 }

@@ -63,7 +63,7 @@ export const products: Product[] = [
     name: "Gel Paprika",
     category: "Corporal",
     price: 14,
-    image: "/images/products/images.jpg",
+    image: "/images/products/serum.jpg",
     badge: "Dr. C. Tuna",
     stock: "Disponible",
     description:
@@ -128,7 +128,7 @@ export const products: Product[] = [
     name: "Crema Caléndula",
     category: "Skincare",
     price: 13.5,
-    image: "/images/products/serum.jpg",
+    image: "/images/products/images.jpg",
     badge: "Skincare",
     stock: "Disponible",
     description:

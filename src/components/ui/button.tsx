@@ -1,3 +1,4 @@
+import { cloneElement, type ReactElement } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -44,12 +45,35 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  nativeButton,
+  render,
+  type,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  if (
+    render !== undefined &&
+    typeof render === "object" &&
+    "props" in render &&
+    typeof (render.props as { href?: unknown }).href === "string"
+  ) {
+    const link = render as ReactElement<{ href: string; className?: string; children?: React.ReactNode }>
+
+    return cloneElement(link, {
+      ...props,
+      className: cn(buttonVariants({ variant, size, className }), link.props.className),
+      children: props.children,
+    })
+  }
+
+  const isCustomRender = render !== undefined
+
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      nativeButton={nativeButton ?? !isCustomRender}
+      render={render}
+      type={type}
       {...props}
     />
   )
