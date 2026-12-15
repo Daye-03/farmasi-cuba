@@ -1,0 +1,174 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FarmasiLogo } from "@/components/logo-farmasi";
+
+export function AdminLoginScreen() {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(
+      "La autenticación todavía no está configurada. No se inició ninguna sesión.",
+    );
+  }
+
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-[#f7f6f3] px-4 py-8 text-stone-900 sm:px-6">
+      <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xl shadow-stone-900/5">
+        <div className="grid min-h-[620px] lg:grid-cols-[1fr_1.05fr]">
+          <section className="relative hidden flex-col justify-between overflow-hidden bg-[#a90032] p-10 text-white lg:flex xl:p-14">
+            <div
+              aria-hidden="true"
+              className="absolute -right-28 -top-20 size-96 rounded-full border border-white/10"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-48 -left-20 size-[440px] rounded-full border border-white/10"
+            />
+            <div className="relative flex items-center gap-3">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-white p-2">
+                <FarmasiLogo width={44} height={44} />
+              </span>
+              <div>
+                <p className="font-heading text-lg font-bold tracking-wide">
+                  FARMASI
+                </p>
+                <p className="text-sm text-white/75">Cuba</p>
+              </div>
+            </div>
+
+            <div className="relative max-w-md">
+              <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-white/10">
+                <ShieldCheck size={24} aria-hidden="true" />
+              </div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
+                Panel de administración
+              </p>
+              <h1 className="mt-4 font-heading text-4xl font-bold leading-tight xl:text-5xl">
+                Tu tienda, bajo tu cuidado.
+              </h1>
+              <p className="mt-5 max-w-sm leading-relaxed text-white/75">
+                Administra productos, categorías y ofertas de Farmasi Cuba
+                desde un solo lugar.
+              </p>
+            </div>
+
+            <p className="relative text-xs text-white/60">
+              FARMASI Cuba · Belleza y cuidado personal
+            </p>
+          </section>
+
+          <section className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
+            <div className="mx-auto w-full max-w-md">
+              <Link
+                href="/"
+                className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-stone-500 transition-colors hover:text-[#a90032]"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                Volver a la tienda
+              </Link>
+
+              <div className="mb-8 lg:hidden">
+                <FarmasiLogo width={52} height={52} />
+              </div>
+
+              <p className="text-sm font-semibold text-[#a90032]">
+                Bienvenido de nuevo
+              </p>
+              <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight">
+                Iniciar sesión
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-stone-500">
+                Ingresa tus credenciales para acceder al panel de administración.
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="admin-email"
+                    className="text-sm font-semibold text-stone-700"
+                  >
+                    Correo electrónico
+                  </label>
+                  <Input
+                    id="admin-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                    placeholder="nombre@ejemplo.com"
+                    className="h-12 rounded-xl border-stone-200 bg-white px-4"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="admin-password"
+                    className="text-sm font-semibold text-stone-700"
+                  >
+                    Contraseña
+                  </label>
+                  <div className="relative">
+                    <Input
+                      id="admin-password"
+                      name="password"
+                      type={passwordVisible ? "text" : "password"}
+                      autoComplete="current-password"
+                      required
+                      placeholder="Escribe tu contraseña"
+                      className="h-12 rounded-xl border-stone-200 bg-white px-4 pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPasswordVisible((visible) => !visible)}
+                      aria-label={
+                        passwordVisible
+                          ? "Ocultar contraseña"
+                          : "Mostrar contraseña"
+                      }
+                      className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-400 transition-colors hover:text-stone-700"
+                    >
+                      {passwordVisible ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {message && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
+                  >
+                    {message}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  className="h-12 w-full rounded-xl bg-[#a90032] text-base font-semibold text-white hover:bg-[#8e002a]"
+                >
+                  <LockKeyhole size={17} aria-hidden="true" />
+                  Iniciar sesión
+                </Button>
+              </form>
+
+              <p className="mt-6 text-center text-xs leading-relaxed text-stone-400">
+                La autenticación aún no está conectada en este prototipo.
+                Contacta al administrador de la tienda si necesitas acceso.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}

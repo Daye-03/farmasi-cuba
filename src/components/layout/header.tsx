@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Search, ShoppingBag } from "lucide-react";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { useCart } from "@/modules/cart/cart-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function Header() {
   const { itemCount } = useCart();
@@ -31,7 +33,7 @@ export function Header() {
           <Link
             href="/pedido"
             aria-label={`Ver pedido, ${itemCount} productos`}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 lg:hidden"
+            className={buttonVariants({ className: "rounded-full px-3 lg:hidden" })}
           >
             <ShoppingBag size={17} aria-hidden="true" />
             <span>Pedido</span>
@@ -52,19 +54,21 @@ export function Header() {
             className="shrink-0 text-primary"
             aria-hidden="true"
           />
-          <input
+          <Input
             type="search"
             name="q"
             aria-label="Buscar productos FARMASI"
             placeholder="Busca labial, base VFX, Dr. C. Tuna..."
-            className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+            className="h-10 min-w-0 flex-1 border-0 bg-transparent py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0"
           />
-          <button
+          <Button
             type="submit"
-            className="shrink-0 rounded-full bg-surface-soft px-4 py-2 text-xs font-bold text-brand-primary transition-colors hover:bg-primary hover:text-white"
+            variant="secondary"
+            size="sm"
+            className="shrink-0 rounded-full bg-surface-soft px-4 text-xs font-bold text-brand-primary hover:bg-primary hover:text-white"
           >
             Buscar
-          </button>
+          </Button>
         </form>
 
         <nav className="hidden items-center gap-6 lg:flex">
@@ -83,7 +87,7 @@ export function Header() {
           <Link
             href="/pedido"
             aria-label={`Ver pedido, ${itemCount} productos`}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className={buttonVariants({ className: "rounded-full px-4" })}
           >
             <ShoppingBag size={17} aria-hidden="true" />
             Mi pedido

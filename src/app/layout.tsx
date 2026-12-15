@@ -9,9 +9,7 @@ import {
 
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { Header } from "@/components/layout/header";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { WhatsAppFloatButton } from "@/components/layout/whatsapp-float-button";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { CartProvider } from "@/modules/cart/cart-provider";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -51,14 +49,12 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      data-scroll-behavior="smooth"
       className={cn(instrumentSans.variable, redHatText.variable, splineSansMono.variable, "font-sans", geist.variable)}
     >
       <body>
         <CartProvider>
-          <Header />
-          {children}
-          <SiteFooter />
-          <WhatsAppFloatButton />
+          <SiteChrome>{children}</SiteChrome>
         </CartProvider>
       </body>
     </html>

@@ -4,7 +4,15 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { products } from "@/data/products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
@@ -70,9 +78,9 @@ export function OrderScreen() {
             Revisa tus productos y envía la solicitud por WhatsApp.
           </p>
         </div>
-        <span className="rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-stone-900">
+        <Badge className="h-auto rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-stone-900 hover:bg-brand-yellow">
           {itemCount} productos
-        </span>
+        </Badge>
       </div>
 
       {orderLines.length === 0 ? (
@@ -89,12 +97,12 @@ export function OrderScreen() {
             Explora el catálogo y añade los productos que te interesan. Luego
             podrás enviar la solicitud con todos los detalles.
           </p>
-          <Button
-            className="mt-5 rounded-full px-6"
-            render={<Link href="/catalogo" />}
+          <Link
+            href="/catalogo"
+            className={buttonVariants({ className: "mt-5 rounded-full px-6" })}
           >
             Explorar catálogo
-          </Button>
+          </Link>
         </section>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
@@ -104,9 +112,9 @@ export function OrderScreen() {
                 ? `${item.product.name} (${item.shade})`
                 : item.product.name;
               return (
-                <article
+                <Card
                   key={`${item.productId}-${item.shade ?? ""}`}
-                  className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:gap-4 sm:p-4"
+                  className="flex-row items-center gap-3 rounded-2xl border-border/70 p-3 shadow-sm sm:gap-4 sm:p-4"
                 >
                   <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-24">
                     <Image
@@ -117,7 +125,7 @@ export function OrderScreen() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <CardContent className="min-w-0 flex-1 p-0">
                     <h2 className="line-clamp-2 font-semibold">{label}</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
                       ${item.product.price.toFixed(2)} c/u
@@ -125,10 +133,12 @@ export function OrderScreen() {
                     <p className="mt-1 font-mono font-bold text-primary">
                       ${(item.product.price * item.quantity).toFixed(2)}
                     </p>
-                  </div>
+                  </CardContent>
                   <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={`Quitar uno de ${label}`}
                       onClick={() =>
                         updateQuantity(
@@ -137,15 +147,17 @@ export function OrderScreen() {
                           item.shade,
                         )
                       }
-                      className="flex size-8 items-center justify-center rounded-full bg-card"
+                      className="size-8 rounded-full bg-card"
                     >
                       <Minus size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                     <span className="w-6 text-center font-mono text-sm tabular-nums">
                       {item.quantity}
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={`Añadir uno de ${label}`}
                       onClick={() =>
                         updateQuantity(
@@ -154,38 +166,41 @@ export function OrderScreen() {
                           item.shade,
                         )
                       }
-                      className="flex size-8 items-center justify-center rounded-full bg-card"
+                      className="size-8 rounded-full bg-card"
                     >
                       <Plus size={14} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
-                </article>
+                </Card>
               );
             })}
           </section>
 
-          <aside className="rounded-2xl bg-surface-soft p-5 sm:p-6 lg:sticky lg:top-28">
-            <h2 className="font-heading text-xl font-bold">
-              Mensaje para WhatsApp
-            </h2>
+          <Card className="gap-0 rounded-2xl border-0 bg-surface-soft p-5 sm:p-6 lg:sticky lg:top-28">
+            <CardHeader className="p-0">
+              <CardTitle className="font-heading text-xl font-bold">
+                Mensaje para WhatsApp
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <label className="text-sm font-semibold">
                 Tu nombre
-                <input
+                <Input
                   value={customerName}
                   onChange={(event) => setCustomerName(event.target.value)}
                   placeholder="Ej. Sofía"
                   autoComplete="name"
-                  className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="mt-1.5 h-11 w-full rounded-xl border-border bg-card px-3 py-2.5 font-normal"
                 />
               </label>
               <label className="text-sm font-semibold">
                 Nota opcional
-                <input
+                <Input
                   value={customerNote}
                   onChange={(event) => setCustomerNote(event.target.value)}
                   placeholder="Ej. Quiero consultar los tonos"
-                  className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  className="mt-1.5 h-11 w-full rounded-xl border-border bg-card px-3 py-2.5 font-normal"
                 />
               </label>
             </div>
@@ -216,7 +231,8 @@ export function OrderScreen() {
             >
               Enviar solicitud por WhatsApp
             </a>
-          </aside>
+            </CardContent>
+          </Card>
         </div>
       )}
     </main>

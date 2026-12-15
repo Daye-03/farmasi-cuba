@@ -11,6 +11,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { Product } from "@/data/products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
@@ -49,9 +50,9 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             className="object-cover"
           />
           {product.badge && (
-            <span className="absolute left-4 top-4 rounded-full bg-brand-yellow px-4 py-2 text-xs font-bold uppercase text-stone-900 shadow-sm">
+            <Badge className="absolute left-4 top-4 h-auto rounded-full bg-brand-yellow px-4 py-2 text-xs font-bold uppercase text-stone-900 shadow-sm hover:bg-brand-yellow">
               {product.badge}
-            </span>
+            </Badge>
           )}
         </div>
 
@@ -77,9 +78,9 @@ export function ProductDetailScreen({ product }: { product: Product }) {
                 <span className="font-mono text-base text-muted-foreground line-through">
                   ${product.originalPrice.toFixed(2)}
                 </span>
-                <span className="rounded-full bg-brand-yellow/40 px-2.5 py-1 text-xs font-bold">
+                <Badge className="h-auto rounded-full bg-brand-yellow/40 px-2.5 py-1 text-xs font-bold text-foreground hover:bg-brand-yellow/40">
                   Oferta
-                </span>
+                </Badge>
               </>
             )}
           </div>
@@ -95,19 +96,16 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               </legend>
               <div className="flex flex-wrap gap-2">
                 {product.shades.map((option) => (
-                  <button
+                  <Button
                     key={option}
                     type="button"
+                    variant={shade === option ? "default" : "outline"}
                     aria-pressed={shade === option}
                     onClick={() => setShade(option)}
-                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                      shade === option
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card hover:border-primary"
-                    }`}
+                    className="h-10 rounded-full px-4 text-sm font-medium"
                   >
                     {option}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </fieldset>
@@ -115,25 +113,29 @@ export function ProductDetailScreen({ product }: { product: Product }) {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1 rounded-full bg-muted p-1">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 aria-label="Disminuir cantidad"
                 onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-                className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm"
+                className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Minus size={16} aria-hidden="true" />
-              </button>
+              </Button>
               <span className="w-9 text-center font-mono text-sm font-semibold tabular-nums">
                 {quantity}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 aria-label="Aumentar cantidad"
                 onClick={() => setQuantity((current) => current + 1)}
-                className="flex size-10 items-center justify-center rounded-full bg-card shadow-sm"
+                className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Plus size={16} aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <Button
               type="button"
