@@ -93,7 +93,7 @@ export function OffersSection() {
               aria-label="Ver productos anteriores"
               variant="outline"
               size="icon"
-              className="rounded-full"
+              className="size-9 rounded-full"
             >
               <ChevronLeft size={20} />
             </Button>
@@ -105,7 +105,7 @@ export function OffersSection() {
               aria-label="Ver productos siguientes"
               variant="outline"
               size="icon"
-              className="rounded-full"
+              className="size-9 rounded-full"
             >
               <ChevronRight size={20} />
             </Button>

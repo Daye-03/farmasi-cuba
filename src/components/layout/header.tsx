@@ -5,6 +5,8 @@ import { Search, ShoppingBag } from "lucide-react";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/modules/cart/cart-provider";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function Header() {
   const { itemCount } = useCart();
@@ -53,12 +55,12 @@ export function Header() {
             className="shrink-0 text-primary"
             aria-hidden="true"
           />
-          <input
+          <Input
             type="search"
             name="q"
             aria-label="Buscar productos FARMASI"
             placeholder="Busca labial, base VFX, Dr. C. Tuna..."
-            className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+            className="h-10 min-w-0 flex-1 border-0 bg-transparent py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0"
           />
           <Button
             type="submit"
