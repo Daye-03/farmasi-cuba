@@ -1,0 +1,665 @@
+# Plan de integración del catálogo FARMASI Cuba
+
+Esta guía sirve como mapa de implementación para convertir el prototipo actual
+en un catálogo administrable y conectado a una base de datos real.
+
+## Estado actual
+
+### Integrado desde la base de Supabase
+
+- Clientes Supabase para navegador y servidor.
+- Proxy de sesión para las rutas administrativas.
+- Dependencias de autenticación y base de datos.
+- Migración inicial de productos, perfiles, pedidos y políticas RLS.
+- Inicio de sesión administrativo conectado a Supabase.
+- Protección automática de `/admin` mediante sesión y perfil.
+
+### Pendiente de activar
+
+- Ejecutar la migración SQL en el proyecto Supabase.
+- Exponer las tablas necesarias en la API de Supabase.
+- Crear al menos un usuario administrador en Supabase Auth.
+- Asignar el rol `admin` o `staff` en `public.profiles`.
+- Conectar las pantallas administrativas a datos persistentes.
+
+### Ya maquetado
+
+- Catálogo público de productos.
+- Busqueda y filtros por categoría.
+- Página de detalle de producto.
+- Carrito conservado en el navegador.
+- Solicitud de pedido por WhatsApp.
+- Inicio de sesión administrativo como interfaz demostrativa.
+- Resumen administrativo.
+- Gestión visual de productos.
+- Gestión visual de categorías.
+- Gestión visual de ofertas y descuentos.
+- Gestión visual de pedidos.
+- Configuración visual de tienda y banner.
+
+### Limitación general
+
+Las acciones administrativas modifican únicamente el estado de React o datos
+demostrativos. Los cambios no persisten al recargar la página y no existe aún
+una integración real con una base de datos.
+
+## Objetivo de la integración
+
+Conectar la tienda pública y el panel administrativo a una API o backend que
+permita:
+
+1. Guardar y consultar datos reales.
+2. Mantener coherencia entre productos, categorías, ofertas y pedidos.
+3. Recuperar la configuración después de recargar.
+4. Gestionar imágenes y archivos.
+5. Proteger las operaciones administrativas.
+6. Evitar cambios temporales o inconsistentes.
+
+## Backend y autenticación
+
+### Prioridad alta
+
+- [x] Elegir la arquitectura final: Supabase.
+- [x] Crear las variables de entorno necesarias.
+- [x] Configurar la conexión desde el servidor y el navegador.
+- [ ] Ejecutar la migración SQL remota.
+- [ ] Crear el usuario administrador real.
+- [ ] Crear o confirmar el registro de perfil con rol autorizado.
+- [ ] Verificar que el acceso quedó protegido en producción.
+- [x] Definir políticas de lectura pública y escritura privada en la migración.
+- [ ] Revisar y aplicar esas políticas en el proyecto Supabase remoto.
+- [x] Crear sesiones reales de inicio de sesión.
+- [ ] Implementar cierre de sesión desde el panel.
+- [ ] Verificar expiración y renovación de sesiones.
+- [ ] Implementar manejo de errores y estados de carga.
+
+## Tablas necesarias
+
+La migración de base ya define o prepara parte de esta estructura. Las tareas
+indicadas como persistencia siguen pendientes hasta ejecutar la migración y
+conectar cada pantalla con Supabase.
+
+### 1. Categorías
+
+**Objetivo:** organizar productos y filtros públicos, mostrar secciones de
+categorías y evitar nombres duplicados en la administración.
+
+**¿Es necesaria? Sí. Es esencial para sustituir las categorías simuladas y
+mantener una relación estable entre categorías y productos.**
+
+Tabla sugerida: `categories`
+
+Campos previstos:
+
+- `id`: identificador único interno de la categoría.
+- `name`: nombre visible, usado en tarjetas, filtros y formularios.
+- `slug`: texto corto y único para URLs públicas comprensibles.
+- `image_url`: ubicación de la imagen representativa.
+- `display_order`: posición relativa en el catálogo.
+- `active`: indica si la categoría debe mostrarse públicamente.
+- `created_at`: fecha de creación del registro.
+- `updated_at`: fecha de la última modificación.
+
+Integraciones pendientes:
+
+- [ ] Crear la tabla real si no existe en Supabase.
+- [ ] Conectar la interfaz de categorías a la tabla.
+- [ ] Crear categoría persistente.
+- [ ] Editar categoría persistente.
+- [ ] Eliminar categoría solo si no tiene productos asociados.
+- [ ] Guardar y consultar su imagen.
+- [ ] Ordenar categorías en el catálogo.
+- [ ] Generar el enlace público desde el slug.
+
+### 2. Productos
+
+**Objetivo:** guardar el catálogo real, precios, disponibilidad, destacados y
+datos visibles en las páginas públicas.
+
+**¿Es necesaria? Sí. Es el núcleo del proyecto y reemplaza directamente
+`src/data/products.ts` cuando se complete la integración.**
+
+Tabla sugerida: `products`
+
+Campos previstos:
+
+- `id`: clave técnica principal del registro.
+- `product_id`: identificador público o UUID usado por pedidos y relaciones.
+- `name`: nombre visible del producto.
+- `description`: contenido informativo mostrado en el catálogo y detalle.
+- `category_id`: categoría a la que pertenece el producto.
+- `main_image_url`: imagen principal usada en listas y tarjetas.
+- `price`: precio base antes de descuentos.
+- `available`: controla si el producto puede verse o solicitarse.
+- `featured`: determina si aparece como destacado o recomendado.
+- `display_order`: define el orden manual en el catálogo.
+- `created_at`: fecha de alta del producto.
+- `updated_at`: fecha de modificación.
+
+Integraciones pendientes:
+
+- [ ] Ejecutar las columnas adicionales incluidas en la migración.
+- [ ] Conectar el listado administrativo a Supabase.
+- [ ] Conectar el catálogo público a Supabase.
+- [ ] Crear producto persistente.
+- [ ] Editar producto persistente.
+- [ ] Cambiar disponibilidad.
+- [ ] Marcar producto como destacado.
+- [ ] Eliminar producto.
+- [ ] Validar categoría existente.
+- [ ] Validar precios.
+- [ ] Cargar imágenes reales.
+- [ ] Hacer visibles los cambios en la tienda pública.
+- [ ] Sustituir `src/data/products.ts` como fuente principal.
+
+### 3. Galería de productos
+
+**Objetivo:** permitir varias imágenes por producto y controlar su orden
+en la página de detalle.
+
+**¿Es necesaria? Sí, si se conservarán las galerías de la interfaz actual.
+Puede aplazarse hasta después de la tabla principal si inicialmente se acepta
+una sola imagen por producto.**
+
+Tabla sugerida: `product_images`
+
+Campos previstos:
+
+- `id`: identificador único de cada imagen.
+- `product_id`: producto al que pertenece la imagen.
+- `image_url`: ubicación del archivo almacenado.
+- `display_order`: orden de aparición en la galería.
+- `created_at`: fecha en que se añadió la imagen.
+
+Integraciones pendientes:
+
+- [ ] Crear o confirmar la tabla `image` remota.
+- [ ] Conectar la interfaz de galería con `image`.
+- [ ] Subir varias imágenes.
+- [ ] Eliminar imágenes.
+- [ ] Reordenar la galería.
+- [ ] Asociar imágenes al producto correcto.
+- [ ] Limpiar archivos huérfanos.
+- [ ] Mostrar la galería en la página de detalle.
+
+### 4. Ofertas
+
+**Objetivo:** guardar promociones combinadas o individuales, fechas de
+vigencia y los productos incluidos.
+
+**¿Es necesaria? Sí para mantener la pantalla de ofertas como funcionalidad
+real. Puede posponerse hasta después de productos si la primera versión solo
+necesita precios fijos; no conviene repartir descuentos permanentes en varios
+estados del frontend.**
+
+Tabla sugerida: `offers`
+
+Campos previstos:
+
+- `id`: identificador único de la oferta.
+- `name`: nombre comercial de la promoción.
+- `description`: explicación breve de qué incluye o diferencia la oferta.
+- `type`: distingue promociones individuales de combos.
+- `discount`: porcentaje o importe de descuento, según la regla definida.
+- `active`: indica si la oferta puede mostrarse o aplicarse.
+- `starts_at`: fecha en que comienza la vigencia.
+- `ends_at`: fecha en que termina la vigencia.
+- `created_at`: fecha de creación.
+- `updated_at`: fecha de modificación.
+
+Tabla sugerida para relación: `offer_products`
+
+Campos previstos:
+
+- `offer_id`: referencia a la promoción.
+- `product_id`: referencia al producto incluido en esa promoción.
+
+Integraciones pendientes:
+
+- [ ] Crear oferta individual o combinada.
+- [ ] Editar oferta.
+- [ ] Activar o desactivar oferta.
+- [ ] Asociar varios productos.
+- [ ] Aplicar fechas de vigencia.
+- [ ] Calcular el precio final de forma centralizada.
+- [ ] Evitar ofertas inválidas o vencidas.
+
+### 5. Descuentos individuales
+
+**Objetivo:** asignar descuentos específicos a un producto con vigencia y
+evitar que los cambios sean solo temporales.
+
+**¿Es necesaria? Depende de la estrategia comercial. Es necesaria si
+además de las ofertas combinadas habrá descuentos directos; si las ofertas
+siempre se administran desde `offers`, esta tabla puede omitirse para evitar
+duplicar reglas de precio.**
+
+Tabla sugerida: `product_discounts`
+
+Campos previstos:
+
+- `id`: identificador único del descuento.
+- `product_id`: producto al que se aplica.
+- `discount`: valor de descuento configurado.
+- `active`: indica si el descuento está disponible.
+- `starts_at`: inicio de vigencia.
+- `ends_at`: finalización de vigencia.
+- `created_at`: fecha de creación.
+- `updated_at`: fecha de modificación.
+
+Integraciones pendientes:
+
+- [ ] Asignar descuento a un producto.
+- [ ] Quitar descuento.
+- [ ] Compatibilidad con ofertas combinadas.
+- [ ] Evitar descuentos superiores al precio permitido.
+- [ ] Mostrar precio anterior y precio final.
+
+### 6. Clientes
+
+**Objetivo:** conservar datos de contacto y historial para identificar
+compradores repetidos y asociarlos con pedidos.
+
+**¿Es necesaria? Opcional en la primera fase. Para pedidos por WhatsApp puede
+ser suficiente guardar nombre y teléfono directamente en `orders`; añadir
+`customers` solo aporta valor si se implementará historial o gestión de
+clientes, y requiere reglas adicionales de privacidad.**
+
+Tabla sugerida: `customers`
+
+Campos previstos:
+
+- `id`: identificador único del cliente.
+- `name`: nombre del comprador.
+- `phone`: teléfono principal para contacto y WhatsApp.
+- `email`: correo opcional para futuras comunicaciones.
+- `address`: dirección o zona de entrega.
+- `notes`: observaciones internas o preferencias conocidas.
+- `created_at`: fecha de registro.
+- `updated_at`: fecha de última actualización.
+
+Integraciones pendientes:
+
+- [ ] Asociar cliente con pedidos.
+- [ ] Evitar duplicados por teléfono.
+- [ ] Guardar datos entregados desde el pedido.
+- [ ] Permitir consultar historial del cliente.
+- [ ] Tratar los datos personales con restricciones de acceso.
+
+### 7. Pedidos
+
+**Objetivo:** registrar solicitudes, estado de atención, datos del cliente,
+total y origen para sustituir la gestión demostrativa.
+
+**¿Es necesaria? Sí. Es esencial para convertir el pedido por WhatsApp en
+una solicitud administrable y persistente.**
+
+Tabla sugerida: `orders`
+
+Campos previstos:
+
+- `id`: clave técnica primaria del pedido.
+- `order_number`: código legible mostrado al cliente y administrador.
+- `customer_id`: cliente registrado, cuando exista; puede ser nulo.
+- `customer_name`: nombre utilizado en ese momento para evitar perderlo.
+- `customer_phone`: teléfono de contacto incluido en la solicitud.
+- `status`: etapa actual de atención del pedido.
+- `note`: comentarios o instrucciones especiales del cliente.
+- `subtotal`: suma de productos antes de descuentos.
+- `discount_total`: importe total descontado.
+- `total`: importe final a pagar.
+- `source`: canal que originó el pedido, por ejemplo WhatsApp o web.
+- `created_at`: momento real de creación.
+- `updated_at`: última modificación o cambio de estado.
+
+Estados sugeridos:
+
+- `Nuevo`
+- `En proceso`
+- `Completado`
+- `Cancelado`
+
+Integraciones pendientes:
+
+- [x] Diseñar y maquetar la tabla administrativa de pedidos.
+- [ ] Ejecutar las tablas `orders` y `order_items` remotas.
+- [ ] Conectar el listado administrativo a Supabase.
+- [ ] Conectar el flujo público de WhatsApp para crear pedidos.
+- [ ] Crear pedido al enviar por WhatsApp o desde un formulario.
+- [ ] Guardar nombre y teléfono.
+- [ ] Guardar dirección o zona de entrega si se solicita.
+- [ ] Cambiar estados desde el panel.
+- [ ] Consultar pedidos por filtros.
+- [ ] Generar número visible único.
+- [ ] Registrar fecha y hora reales.
+- [ ] Evitar duplicar el pedido al reenviar.
+
+### 8. Líneas de pedido
+
+**Objetivo:** guardar los productos, cantidades, tonos y precios de cada
+pedido sin perderlos al cambiar el catálogo.
+
+**¿Es necesaria? Sí, desde que el pedido tenga más de un producto. Es
+indispensable para calcular totales y conservar el detalle histórico exacto;
+una sola tabla de pedidos sin sus líneas no permitiría reconstruir la compra.**
+
+Tabla sugerida: `order_items`
+
+Campos previstos:
+
+- `id`: identificador único de la línea.
+- `order_id`: pedido al que pertenece.
+- `product_id`: referencia al producto actual.
+- `product_name`: nombre conservado en el momento de comprar.
+- `quantity`: cantidad solicitada.
+- `unit_price`: precio unitario registrado en esa compra.
+- `discount`: descuento aplicado a la línea.
+- `subtotal`: resultado de cantidad por precio, menos descuento.
+- `shade`: tono o variante seleccionada, si aplica.
+
+Integraciones pendientes:
+
+- [ ] Ejecutar la tabla `order_items` remota.
+- [ ] Conectar las líneas con el detalle administrativo.
+- [ ] Guardar cada producto seleccionado.
+- [ ] Conservar nombre y precio del momento de compra.
+- [ ] Asociar variante o tono cuando exista.
+- [ ] Calcular totales con descuentos.
+- [ ] Mantener historial aunque el producto sea editado posteriormente.
+
+### 9. Configuración de tienda
+
+**Objetivo:** centralizar nombre, WhatsApp, redes sociales e información de
+entrega para que la interfaz pública y el panel compartan los mismos datos.
+
+**¿Es necesaria? Sí. Es esencial para reemplazar variables y textos
+incrustados por una configuración editable. Puede comenzar con una sola fila
+de configuración única.**
+
+Tabla sugerida: `store_settings`
+
+Campos previstos:
+
+- `id`: identificador único de la configuración.
+- `store_name`: nombre comercial mostrado en la tienda.
+- `whatsapp_number`: número usado para generar enlaces de pedidos.
+- `instagram_url`: enlace público de Instagram.
+- `facebook_url`: enlace público de Facebook.
+- `delivery_info`: texto con zonas, costos o condiciones de entrega.
+- `created_at`: fecha de creación de la configuración.
+- `updated_at`: fecha de la última modificación.
+
+Integraciones pendientes:
+
+- [ ] Guardar información de contacto.
+- [ ] Actualizar el número de WhatsApp.
+- [ ] Recuperar datos después de recargar.
+- [ ] Validar formato de teléfono.
+- [ ] Mostrar enlaces sociales en la tienda.
+- [ ] Mostrar información de entrega.
+
+### 10. Banner principal
+
+**Objetivo:** administrar desde el panel el título, descripción, imagen,
+visibilidad y enlaces del hero público.
+
+**¿Es necesaria? Sí para completar la pantalla de configuración ya creada.
+Puede comenzar como parte de `store_settings` si se busca menos complejidad,
+pero una tabla separada facilita un carrusel futuro o varios banners.**
+
+Tabla sugerida: `banners` o `hero_settings`
+
+Campos previstos:
+
+- `id`: identificador único del banner o configuración hero.
+- `badge`: texto corto destacado sobre el banner.
+- `title`: titular principal.
+- `description`: texto explicativo bajo el titular.
+- `image_url`: imagen de fondo o ilustración.
+- `primary_action`: texto del botón principal.
+- `primary_href`: destino del botón principal.
+- `secondary_action`: texto del botón secundario.
+- `secondary_href`: destino del botón secundario.
+- `visible`: controla si el banner aparece públicamente.
+- `created_at`: fecha de creación.
+- `updated_at`: fecha de modificación.
+
+Integraciones pendientes:
+
+- [ ] Guardar textos.
+- [ ] Subir la imagen.
+- [ ] Cambiar visibilidad.
+- [ ] Configurar enlaces.
+- [ ] Validar rutas internas o URLs externas.
+- [ ] Mostrar el mismo banner en la tienda pública.
+
+### 11. Usuarios administradores
+
+**Objetivo:** identificar quién accede al panel, asignar permisos y limitar
+las operaciones administrativas.
+
+**¿Es necesaria? Sí. Ya existe autenticación Supabase y el panel debe
+protegerse por rol para evitar accesos no autorizados.**
+
+Tabla o proveedor sugerido: `auth.users` y tabla `admin_profiles`
+
+Campos previstos:
+
+- `id`: identificador interno del perfil administrativo.
+- `user_id`: referencia al usuario existente en Supabase Auth.
+- `name`: nombre visible del responsable.
+- `email`: correo asociado, duplicado solo para consulta o interfaz.
+- `role`: permiso aplicado, como `admin`, `staff` o `customer`.
+- `active`: indica si el usuario aún puede acceder.
+- `created_at`: fecha de alta del perfil.
+
+Integraciones pendientes:
+
+- [x] Reemplazar el acceso demostrativo por inicio de sesión Supabase.
+- [ ] Crear usuarios autorizados en Supabase Auth.
+- [ ] Crear sus perfiles y asignar roles.
+- [ ] Ejecutar las políticas y el disparador de perfiles.
+- [ ] Proteger todas las operaciones administrativas en servidor y RLS.
+- [ ] Implementar recuperación de contraseña.
+- [ ] Añadir cierre de sesión en el panel.
+- [ ] Ocultar opciones según permisos.
+
+### 12. Registro de actividad
+
+**Objetivo:** registrar quién creó, modificó o eliminó productos, pedidos y
+configuración, aportando trazabilidad y soporte ante errores.
+
+**¿Es necesaria? Opcional para el lanzamiento. Es recomendable después de
+conectar las operaciones principales, porque ayuda a auditar cambios, pero
+no bloquea catálogo, pedidos ni autenticación.**
+
+Tabla opcional pero recomendable: `audit_logs`
+
+Campos previstos:
+
+- `id`: identificador único del evento de auditoría.
+- `admin_user_id`: usuario que realizó la acción.
+- `entity`: tabla o área modificada, como productos o pedidos.
+- `entity_id`: identificador del registro afectado.
+- `action`: operación realizada, por ejemplo crear, editar o eliminar.
+- `old_values`: datos anteriores antes del cambio.
+- `new_values`: datos resultantes después del cambio.
+- `created_at`: fecha exacta del evento.
+
+Integraciones pendientes:
+
+- [ ] Registrar cambios de productos.
+- [ ] Registrar cambios de pedidos.
+- [ ] Registrar cambios de configuración.
+- [ ] Consultar auditoría en el panel.
+- [ ] Restringir su acceso a administradores.
+
+## Integración del carrito y los pedidos
+
+- [ ] Mantener el carrito en navegador como respaldo temporal.
+- [x] Mantener el carrito actual en almacenamiento local.
+- [ ] Validar disponibilidad al iniciar el pedido.
+- [ ] Recalcular precios con descuentos vigentes.
+- [ ] Crear el pedido persistente antes o después de abrir WhatsApp.
+- [ ] Añadir un identificador único a la solicitud.
+- [ ] Evitar que el usuario pierda el pedido al borrar el navegador.
+- [ ] Permitir reordenar pedidos existentes.
+- [ ] Sincronizar el pedido con el panel administrativo.
+
+## Integración de archivos e imágenes
+
+- [ ] Crear almacenamiento público o privado según el tipo.
+- [ ] Definir tamaño máximo de archivo.
+- [ ] Validar tipos de imagen.
+- [ ] Generar nombres seguros y únicos.
+- [ ] Comprimir imágenes cuando sea posible.
+- [ ] Crear variantes responsivas si la infraestructura lo permite.
+- [ ] Eliminar archivos al borrar registros.
+- [ ] Evitar imágenes huérfanas.
+
+## Actualización de la tienda pública
+
+- [ ] Reemplazar `src/data/products.ts` como fuente principal por datos reales.
+- [ ] Mostrar categorías desde la base de datos.
+- [ ] Mostrar productos disponibles únicamente.
+- [ ] Incorporar oferta y precio final.
+- [ ] Mantener enlaces públicos mediante slugs.
+- [ ] Mostrar estados de carga.
+- [ ] Mostrar estados vacíos.
+- [ ] Mostrar errores sin exponer detalles internos.
+- [ ] Revalidar datos después de cambios administrativos.
+
+## Validaciones necesarias
+
+### Productos
+
+- [ ] Nombre obligatorio.
+- [ ] Descripción obligatoria o opcional según decisión.
+- [ ] Categoría obligatoria.
+- [ ] Precio mayor que cero.
+- [ ] Imagen principal obligatoria.
+- [ ] Estado válido.
+
+### Categorías
+
+- [ ] Nombre único.
+- [ ] Slug único.
+- [ ] Imagen obligatoria.
+- [ ] No eliminar si tiene productos.
+
+### Ofertas
+
+- [ ] Nombre obligatorio.
+- [ ] Descuento dentro del rango permitido.
+- [ ] Al menos un producto asociado.
+- [ ] Fecha final posterior a la fecha inicial.
+
+### Pedidos
+
+- [ ] Nombre obligatorio.
+- [ ] Teléfono válido.
+- [ ] Al menos un producto.
+- [ ] Cantidad mayor que cero.
+- [ ] Total calculado en servidor.
+- [ ] Estado permitido.
+
+## Pruebas recomendadas
+
+- [ ] Crear, editar y eliminar categorías.
+- [ ] Crear, editar y eliminar productos.
+- [ ] Subir y ordenar galería.
+- [ ] Cambiar disponibilidad y destacado.
+- [ ] Crear ofertas individuales y combinadas.
+- [ ] Crear, filtrar y cerrar pedidos.
+- [ ] Recargar y comprobar persistencia.
+- [ ] Validar permisos sin iniciar sesión.
+- [ ] Validar permisos con usuario administrador.
+- [ ] Probar móvil y escritorio.
+- [ ] Probar errores de base de datos.
+- [ ] Probar archivo demasiado grande o formato inválido.
+- [ ] Probar formulario vacío y datos incorrectos.
+- [ ] Ejecutar lint y build.
+
+## Fases sugeridas
+
+### Fase 0 — Activación de Supabase
+
+- Instalar Supabase CLI si aún no está disponible.
+- Vincular el proyecto.
+- Ejecutar la migración.
+- Crear un usuario administrador.
+- Confirmar que `/admin` funciona con acceso real.
+- Confirmar que una cuenta sin permiso no puede entrar.
+
+Estado: infraestructura preparada; activación remota pendiente.
+
+### Fase 1 — Base de datos y autenticación
+
+- Crear tablas principales.
+- Crear políticas de acceso.
+- Configurar autenticación.
+- Proteger rutas administrativas.
+
+### Fase 2 — Categorías y productos
+
+- Conectar categorías.
+- Conectar productos.
+- Conectar imágenes.
+- Reemplazar datos demostrativos públicos.
+
+### Fase 3 — Ofertas y precios
+
+- Conectar ofertas individuales y combinadas.
+- Conectar descuentos.
+- Unificar cálculo de precios.
+
+### Fase 4 — Pedidos
+
+- Crear pedidos desde el flujo público.
+- Conectar la tabla de pedidos.
+- Conectar detalle y estados.
+- Añadir historial y auditoría básica.
+
+### Fase 5 — Configuración
+
+- Conectar datos de tienda.
+- Conectar WhatsApp.
+- Conectar redes sociales.
+- Conectar banner principal.
+
+### Fase 6 — Verificación y lanzamiento
+
+- Pruebas completas.
+- Corrección de errores.
+- Revisión de seguridad.
+- Preparación de producción.
+- Migración de datos reales.
+
+## Criterios de finalización
+
+La integración puede considerarse completa cuando:
+
+- [ ] Los datos persisten después de recargar.
+- [ ] Los cambios administrativos aparecen en la tienda pública.
+- [ ] No quedan datos principales dependientes de estados de React.
+- [ ] Los pedidos pueden crear, consultar y actualizarse.
+- [ ] Las imágenes pueden subirse y eliminarse.
+- [x] Las rutas administrativas están protegidas en el proxy.
+- [ ] Las operaciones administrativas están protegidas además por RLS.
+- Los errores son visibles y recuperables.
+- [x] Lint pasa correctamente.
+- [x] Build pasa correctamente.
+- [ ] Los datos sensibles están protegidos en producción.
+
+## Próximos pasos inmediatos
+
+1. Ejecutar `npx supabase db push --linked`.
+2. Crear el usuario administrador en Supabase Auth.
+3. Confirmar o crear su registro en `public.profiles` con rol `admin`.
+4. Iniciar sesión en `/admin/login`.
+5. Verificar el acceso y el bloqueo de cuentas sin permiso.
+6. Conectar categorías y productos a Supabase.
+7. Conectar la galería de imágenes.
+8. Conectar pedidos reales desde el catálogo y WhatsApp.
+9. Conectar ofertas, configuración y banner.
+10. Retirar de las pantallas los datos demostrativos ya reemplazados.
