@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -6,6 +7,7 @@ import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FarmasiLogo } from "@/components/logo-farmasi";
+import { Field, FieldLabel } from "@/components/ui/field";
 
 export function AdminLoginScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -31,6 +33,7 @@ export function AdminLoginScreen() {
               aria-hidden="true"
               className="absolute -bottom-48 -left-20 size-[440px] rounded-full border border-white/10"
             />
+
             <div className="relative flex items-center gap-3">
               <span className="flex size-14 items-center justify-center rounded-2xl bg-white p-2">
                 <FarmasiLogo width={44} height={44} />
@@ -89,13 +92,10 @@ export function AdminLoginScreen() {
               </p>
 
               <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="admin-email"
-                    className="text-sm font-semibold text-stone-700"
-                  >
+                <Field>
+                  <FieldLabel htmlFor="admin-email">
                     Correo electrónico
-                  </label>
+                  </FieldLabel>
                   <Input
                     id="admin-email"
                     name="email"
@@ -105,15 +105,12 @@ export function AdminLoginScreen() {
                     placeholder="nombre@ejemplo.com"
                     className="h-12 rounded-xl border-stone-200 bg-white px-4"
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <label
-                    htmlFor="admin-password"
-                    className="text-sm font-semibold text-stone-700"
-                  >
+                <Field>
+                  <FieldLabel htmlFor="admin-password">
                     Contraseña
-                  </label>
+                  </FieldLabel>
                   <div className="relative">
                     <Input
                       id="admin-password"
@@ -141,7 +138,7 @@ export function AdminLoginScreen() {
                       )}
                     </button>
                   </div>
-                </div>
+                </Field>
 
                 {message && (
                   <p

@@ -104,7 +104,7 @@ export function ProductCard({
           disabled={!available}
           onClick={onAdd}
           aria-label={`Añadir ${name} al pedido`}
-          className="mt-auto w-full rounded-full"
+          className="mt-auto w-full rounded-full p-4"
           size="sm"
         >
           <ShoppingCart size={16} aria-hidden="true" />

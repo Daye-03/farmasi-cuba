@@ -69,14 +69,7 @@ export function HeroSection() {
               {primaryAction}
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
-            {/* <Button
-              nativeButton={false}
-              render={<Link href="/#como-pedir" />}
-              variant="outline"
-              className="min-h-11 rounded-full px-5"
-            >
-              Cómo pedir
-            </Button> */}
+    
           </div>
         </div>
 
@@ -89,15 +82,14 @@ export function HeroSection() {
           </div>
 
           <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-            <Link
-              href="/catalogo"
-              className={buttonVariants({
-                className: "h-11 w-full rounded-full px-6 sm:w-auto",
-              })}
+            <Button
+              nativeButton={false}
+              render={<Link href="/catalogo" />}
+              className="min-h-11 rounded-full px-6"
             >
               {primaryAction}
               <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            </Button>
           </div>
         </div>
 

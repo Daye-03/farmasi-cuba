@@ -1,7 +1,9 @@
+
 "use client";
 
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { Check, X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,6 +18,15 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+
 import {
   demoProductData,
   type AdminOffer,
@@ -64,18 +75,23 @@ export function OfferFormDialog({
         showCloseButton={false}
         className="top-auto bottom-0 max-h-[94dvh] w-full max-w-lg translate-y-0 overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-3xl sm:p-7"
       >
+        {/* Encabezado */}
         <div className="mb-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#b80035]">
               Promociones
             </p>
+
             <DialogTitle
               id="offer-form-title"
               className="mt-1 font-heading text-lg font-bold"
             >
-              {editingOfferId ? "Editar oferta" : "Crear oferta o combo"}
+              {editingOfferId
+                ? "Editar oferta"
+                : "Crear oferta o combo"}
             </DialogTitle>
           </div>
+
           <Button
             type="button"
             variant="ghost"
@@ -89,9 +105,15 @@ export function OfferFormDialog({
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <label className="block text-sm font-semibold text-stone-700">
-            Nombre de la oferta o combo
+
+          {/* Nombre de la oferta */}
+          <Field>
+            <FieldLabel htmlFor="offer-name">
+              Nombre de la oferta o combo
+            </FieldLabel>
+
             <Input
+              id="offer-name"
               type="text"
               name="offerName"
               required
@@ -104,37 +126,60 @@ export function OfferFormDialog({
                 }))
               }
               placeholder="Ej. Combo Piel Radiante"
-              className="mt-2 h-11 w-full rounded-xl border-stone-200 bg-white px-3 text-sm font-normal placeholder:text-stone-400"
+              className="h-11 w-full rounded-xl border-stone-200 bg-white px-3 text-sm placeholder:text-stone-400"
             />
-          </label>
+          </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-stone-700">
-              Tipo de oferta
+          {/* Tipo y descuento */}
+          <FieldGroup className="grid gap-4 sm:grid-cols-2">
+
+            <Field>
+              <FieldLabel htmlFor="offer-type">
+                Tipo de oferta
+              </FieldLabel>
+
               <Select
                 value={form.type}
                 onValueChange={(value) => {
-                  if (value === "combo" || value === "individual") {
-                    onFormChange((current) => ({ ...current, type: value }));
+                  if (
+                    value === "combo" ||
+                    value === "individual"
+                  ) {
+                    onFormChange((current) => ({
+                      ...current,
+                      type: value,
+                      productIds:
+                        value === "individual"
+                          ? current.productIds.slice(0, 1)
+                          : current.productIds,
+                    }));
                   }
                 }}
               >
                 <SelectTrigger
-                  aria-label="Tipo de oferta"
-                  className="mt-2 h-11 w-full"
+                  id="offer-type"
+                  className="h-11 w-full"
                 >
                   <SelectValue />
                 </SelectTrigger>
+
                 <SelectContent>
-                  <SelectItem value="combo">Combo de productos</SelectItem>
+                  <SelectItem value="combo">
+                    Combo de productos
+                  </SelectItem>
+
                   <SelectItem value="individual">
                     Descuento individual
                   </SelectItem>
                 </SelectContent>
               </Select>
-            </label>
-            <label className="block text-sm font-semibold text-stone-700">
-              Descuento
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="offer-discount">
+                Descuento
+              </FieldLabel>
+
               <Select
                 value={form.discount}
                 onValueChange={(value) => {
@@ -147,40 +192,52 @@ export function OfferFormDialog({
                 }}
               >
                 <SelectTrigger
-                  aria-label="Descuento"
-                  className="mt-2 h-11 w-full"
+                  id="offer-discount"
+                  className="h-11 w-full"
                 >
                   <SelectValue />
                 </SelectTrigger>
+
                 <SelectContent>
                   {[10, 15, 20, 25].map((discount) => (
-                    <SelectItem key={discount} value={String(discount)}>
+                    <SelectItem
+                      key={discount}
+                      value={String(discount)}
+                    >
                       -{discount}%
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-            </label>
-          </div>
+            </Field>
 
-          <fieldset>
-            <legend className="text-sm font-semibold text-stone-700">
+          </FieldGroup>
+
+          {/* Productos incluidos */}
+          <FieldSet>
+            <FieldLegend>
               Productos incluidos
-            </legend>
-            <p className="mt-1 text-xs text-stone-500">
+            </FieldLegend>
+
+            <FieldDescription>
               {form.type === "combo"
                 ? "Elige al menos dos productos para el combo."
                 : "Elige un producto para el descuento individual."}
-            </p>
-            <div className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-xl border border-stone-200 p-2">
+            </FieldDescription>
+
+            <FieldGroup className="mt-2 max-h-48 gap-1 overflow-y-auto rounded-xl border border-stone-200 p-2">
+
               {demoProductData.map((product) => {
                 const checked = form.productIds.includes(product.id);
+
                 return (
-                  <label
+                  <Field
                     key={product.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-stone-50"
+                    orientation="horizontal"
+                    className="cursor-pointer rounded-lg px-2 py-2 hover:bg-stone-50"
                   >
                     <input
+                      id={`product-${product.id}`}
                       type="checkbox"
                       checked={checked}
                       onChange={(event) =>
@@ -191,9 +248,12 @@ export function OfferFormDialog({
                               productIds:
                                 current.type === "individual"
                                   ? [product.id]
-                                  : [...current.productIds, product.id],
+                                  : current.productIds.includes(product.id)
+                                    ? current.productIds
+                                    : [...current.productIds, product.id],
                             };
                           }
+
                           return {
                             ...current,
                             productIds: current.productIds.filter(
@@ -202,31 +262,45 @@ export function OfferFormDialog({
                           };
                         })
                       }
-                      className="size-4 accent-[#b80035]"
+                      className="size-4 shrink-0 accent-[#b80035]"
                     />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-stone-700">
-                      {product.name_prod}
-                    </span>
+
+                    <FieldLabel
+                      htmlFor={`product-${product.id}`}
+                      className="min-w-0 flex-1 cursor-pointer"
+                    >
+                      <span className="truncate text-sm font-medium text-stone-700">
+                        {product.name_prod}
+                      </span>
+                    </FieldLabel>
+
                     <span className="font-mono text-xs text-stone-500">
                       {formatPrice(product.price)}
                     </span>
-                  </label>
+                  </Field>
                 );
               })}
-            </div>
-          </fieldset>
 
+            </FieldGroup>
+          </FieldSet>
+
+          {/* Error */}
           {formError && (
-            <p role="alert" className="text-sm font-medium text-red-700">
+            <p
+              role="alert"
+              className="text-sm font-medium text-red-700"
+            >
               {formError}
             </p>
           )}
 
-          <p className="rounded-xl bg-stone-50 px-3 py-2.5 text-xs leading-relaxed text-stone-500">
-            En esta demostración la oferta se guarda solo en memoria; no se
-            publica en la tienda.
-          </p>
+          {/* Información */}
+          <div className="rounded-xl bg-stone-50 px-3 py-2.5 text-xs leading-relaxed text-stone-500">
+            En esta demostración la oferta se guarda solo en memoria;
+            no se publica en la tienda.
+          </div>
 
+          {/* Acciones */}
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
             <Button
               type="button"
@@ -236,14 +310,19 @@ export function OfferFormDialog({
             >
               Cancelar
             </Button>
+
             <Button
               type="submit"
               className="h-11 rounded-xl bg-[#b80035] px-5 text-sm font-bold text-white hover:bg-[#9d002c]"
             >
               <Check size={17} aria-hidden="true" />
-              {editingOfferId ? "Guardar cambios" : "Guardar oferta"}
+
+              {editingOfferId
+                ? "Guardar cambios"
+                : "Guardar oferta"}
             </Button>
           </div>
+
         </form>
       </DialogContent>
     </Dialog>

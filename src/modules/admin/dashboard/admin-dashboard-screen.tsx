@@ -180,7 +180,7 @@ export function AdminDashboardScreen() {
                   </CardContent>
                 </Card>
 
-                <Card className="rounded-2xl border border-stone-200 bg-white shadow-sm">
+                <Card className="rounded-2xl border p-4 border-stone-200 bg-white shadow-sm">
                   <CardHeader className="p-0">
                     <CardTitle className="font-bold">
                       Accesos rápidos

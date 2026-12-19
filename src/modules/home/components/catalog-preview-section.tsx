@@ -53,7 +53,7 @@ export function CatalogPreviewSection() {
           nativeButton={false}
           render={<Link href="/catalogo" />}
           size="sm"
-          className="rounded-full px-6"
+          className="rounded-full p-5"
         >
           Ver catálogo completo
           <ArrowRight size={17} aria-hidden="true" />

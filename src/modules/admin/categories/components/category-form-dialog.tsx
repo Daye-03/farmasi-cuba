@@ -1,8 +1,10 @@
+
 "use client";
 
 import type { FormEvent } from "react";
 import Image from "next/image";
 import { Check, Upload, X } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,6 +12,11 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/components/ui/field";
 
 export interface CategoryForm {
   name: string;
@@ -49,18 +56,23 @@ export function CategoryFormDialog({
         showCloseButton={false}
         className="top-auto bottom-0 max-h-[94dvh] w-full max-w-lg translate-y-0 overflow-y-auto rounded-t-3xl bg-white p-0 shadow-2xl sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-3xl"
       >
+        {/* Encabezado */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white/95 px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#b80035]">
               Catálogo
             </p>
+
             <DialogTitle
               id="category-form-title"
               className="mt-0.5 font-heading text-xl font-bold"
             >
-              {editingId !== null ? "Editar categoría" : "Nueva categoría"}
+              {editingId !== null
+                ? "Editar categoría"
+                : "Nueva categoría"}
             </DialogTitle>
           </div>
+
           <Button
             type="button"
             variant="ghost"
@@ -74,10 +86,16 @@ export function CategoryFormDialog({
         </div>
 
         <form onSubmit={onSubmit} className="space-y-5 p-5 sm:p-6">
-          <label className="block text-sm font-semibold">
-            Nombre de la categoría
-            <span className="ml-1 text-[#b80035]">*</span>
+
+          {/* Nombre de la categoría */}
+          <Field>
+            <FieldLabel htmlFor="category-name">
+              Nombre de la categoría
+              <span className="ml-1 text-[#b80035]">*</span>
+            </FieldLabel>
+
             <Input
+              id="category-name"
               required
               autoFocus
               value={form.name}
@@ -88,16 +106,19 @@ export function CategoryFormDialog({
                 }))
               }
               placeholder="Ej. Maquillaje"
-              className="admin-input mt-1.5"
+              className="admin-input"
             />
-          </label>
+          </Field>
 
-          <div>
-            <span className="mb-2 block text-sm font-semibold">
+          {/* Imagen de portada */}
+          <Field>
+            <FieldLabel>
               Imagen de portada
               <span className="ml-1 text-[#b80035]">*</span>
-            </span>
+            </FieldLabel>
+
             <div className="flex items-center gap-4">
+              {/* Vista previa */}
               <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
                 {form.image ? (
                   <Image
@@ -111,14 +132,23 @@ export function CategoryFormDialog({
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center text-stone-400">
                     <Upload size={20} aria-hidden="true" />
-                    <span className="mt-1 text-[10px]">Sin imagen</span>
+                    <span className="mt-1 text-[10px]">
+                      Sin imagen
+                    </span>
                   </div>
                 )}
               </div>
-              <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 px-3 text-center text-xs font-semibold text-stone-600 transition-colors hover:border-[#b80035] hover:bg-[#fff6f3]">
+
+              {/* Selector de archivo */}
+              <label
+                htmlFor="category-image"
+                className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 px-3 text-center text-xs font-semibold text-stone-600 transition-colors hover:border-[#b80035] hover:bg-[#fff6f3]"
+              >
                 <Upload size={16} aria-hidden="true" />
-                Seleccionar archivo
+                {form.image ? "Cambiar imagen" : "Seleccionar archivo"}
+
                 <input
+                  id="category-image"
                   type="file"
                   accept="image/*"
                   required={!form.image}
@@ -126,22 +156,27 @@ export function CategoryFormDialog({
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (!file) return;
+
                     onFormChange((current) => ({
                       ...current,
                       image: onMakePreviewUrl(file),
                       imageFile: file,
                     }));
+
+                    event.currentTarget.value = "";
                   }}
                 />
               </label>
             </div>
-            {form.image && (
-              <p className="mt-2 truncate text-xs text-stone-500">
-                {form.imageFile?.name ?? "Imagen actual"}
-              </p>
-            )}
-          </div>
 
+            {form.image && (
+              <FieldDescription className="truncate">
+                {form.imageFile?.name ?? "Imagen actual"}
+              </FieldDescription>
+            )}
+          </Field>
+
+          {/* Error */}
           {formError && (
             <p
               role="alert"
@@ -151,6 +186,7 @@ export function CategoryFormDialog({
             </p>
           )}
 
+          {/* Acciones */}
           <div className="flex flex-col-reverse gap-2 border-t border-stone-100 pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
@@ -160,14 +196,19 @@ export function CategoryFormDialog({
             >
               Cancelar
             </Button>
+
             <Button
               type="submit"
               className="h-11 rounded-xl bg-[#b80035] px-5 text-sm font-bold text-white hover:bg-[#9d002c]"
             >
               <Check size={17} aria-hidden="true" />
-              {editingId !== null ? "Guardar cambios" : "Crear categoría"}
+
+              {editingId !== null
+                ? "Guardar cambios"
+                : "Crear categoría"}
             </Button>
           </div>
+
         </form>
       </DialogContent>
     </Dialog>
