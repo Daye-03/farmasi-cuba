@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, PackageSearch, ShoppingBag } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { categories, products } from "@/data/products";
 import { useCart } from "@/modules/cart/cart-provider";
 import type { Product, Category } from "@/hooks/use-products";
 
@@ -51,15 +53,17 @@ export function CatalogScreen({
       <Button
         key={category}
         type="button"
+        variant={isActive ? "default" : "outline"}
         aria-pressed={isActive}
         onClick={() => setActiveCategory(category)}
-        variant={isActive ? "default" : "ghost"}
         size="sm"
         className={`${
           mobile
-            ? "shrink-0 rounded-full px-4 py-2"
-            : "h-auto w-full justify-start rounded-xl px-4 py-3"
-        } text-sm font-semibold`}
+            ? "shrink-0 rounded-full px-4 py-2 text-sm"
+            : "w-full rounded-xl px-4 py-3 text-left text-sm"
+        } h-auto justify-start font-semibold transition-colors ${
+          mobile ? "justify-center" : ""
+        }`}
       >
         {category}
       </Button>
@@ -87,19 +91,19 @@ export function CatalogScreen({
           </span>
         </div>
 
-        <label className="mb-5 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:hidden">
+        <label className="mb-5 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 shadow-sm sm:hidden">
           <PackageSearch
             size={18}
             className="shrink-0 text-primary"
             aria-hidden="true"
           />
           <span className="sr-only">Buscar en el catálogo</span>
-          <input
+          <Input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar un producto..."
-            className="w-full border-0 bg-transparent text-sm outline-none focus-visible:ring-0"
+            className="h-9 w-full border-0 bg-transparent px-0 text-sm shadow-none outline-none focus-visible:border-0 focus-visible:ring-0"
           />
         </label>
 
@@ -130,19 +134,19 @@ export function CatalogScreen({
                   ? "Todos los productos disponibles"
                   : `Línea ${activeCategory}`}
               </p>
-              <label className="flex w-64 items-center gap-2 rounded-full border border-border bg-card px-3 py-2">
+              <label className="flex w-64 items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
                 <PackageSearch
                   size={17}
                   className="shrink-0 text-primary"
                   aria-hidden="true"
                 />
                 <span className="sr-only">Buscar productos</span>
-                <input
+                <Input
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Buscar productos..."
-                  className="w-full border-0 bg-transparent text-sm outline-none focus-visible:ring-0"
+                  className="h-9 w-full border-0 bg-transparent px-0 text-sm shadow-none outline-none focus-visible:border-0 focus-visible:ring-0"
                 />
               </label>
             </div>
@@ -194,6 +198,7 @@ export function CatalogScreen({
 
       <div className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-lg items-center justify-between rounded-full border border-border/70 bg-card/95 p-2 shadow-lg backdrop-blur sm:hidden">
         <Button
+          nativeButton={false}
           render={<Link href="/pedido" />}
           variant="ghost"
           size="sm"
@@ -203,6 +208,7 @@ export function CatalogScreen({
           Mi pedido ({itemCount})
         </Button>
         <Button
+          nativeButton={false}
           render={<Link href="/pedido" />}
           size="sm"
           className="gap-1 rounded-full px-4"

@@ -50,9 +50,10 @@ export function CatalogPreviewSection() {
 
       <div className="flex justify-center pt-1">
         <Button
+          nativeButton={false}
           render={<Link href="/catalogo" />}
           size="sm"
-          className="rounded-full px-6"
+          className="rounded-full p-5"
         >
           Ver catálogo completo
           <ArrowRight size={17} aria-hidden="true" />

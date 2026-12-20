@@ -4,7 +4,17 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { products } from "@/data/products";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
 import type { Product } from "@/hooks/use-products";
 
@@ -149,126 +159,164 @@ export function OrderScreen({
         Seguir explorando
       </Link>
 
-      {submitted ? (
-        <section className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card p-8 text-center">
-          <ShoppingBag size={40} className="mb-4 text-primary" aria-hidden="true" />
-          <h2 className="font-heading text-xl font-bold">Pedido enviado</h2>
-          <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            Tu solicitud se ha registrado y se enviar\u00e1 por WhatsApp.
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            Tu selección
           </p>
-          <Button className="mt-5 rounded-full px-6" onClick={() => {
-            setSubmitted(false);
-            setCustomerName("");
-            setCustomerPhone("");
-            setCustomerNote("");
-          }}>
-            Nuevo pedido
-          </Button>
+          <h1 className="font-heading text-3xl font-bold">Mi pedido</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Revisa tus productos y envía la solicitud por WhatsApp.
+          </p>
+        </div>
+        <Badge className="h-auto rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-stone-900 hover:bg-brand-yellow">
+          {itemCount} productos
+        </Badge>
+      </div>
+
+      {orderLines.length === 0 ? (
+        <section className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card p-8 text-center">
+          <ShoppingBag
+            size={40}
+            className="mb-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <h2 className="font-heading text-xl font-bold">
+            Tu pedido está vacío
+          </h2>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            Explora el catálogo y añade los productos que te interesan. Luego
+            podrás enviar la solicitud con todos los detalles.
+          </p>
+          <Link
+            href="/catalogo"
+            className={buttonVariants({ className: "mt-5 rounded-full px-6" })}
+          >
+            Explorar catálogo
+          </Link>
         </section>
       ) : (
-        <>
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                Tu selecci\u00f3n
-              </p>
-              <h1 className="font-heading text-3xl font-bold">Mi pedido</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Revisa tus productos y env\u00eda la solicitud por WhatsApp.
-              </p>
-            </div>
-            <span className="rounded-full bg-brand-yellow px-3 py-1.5 text-sm font-bold text-stone-900">
-              {itemCount} productos
-            </span>
-          </div>
-
-          {isEmpty ? (
-            <section className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card p-8 text-center">
-              <ShoppingBag size={40} className="mb-4 text-muted-foreground" aria-hidden="true" />
-              <h2 className="font-heading text-xl font-bold">Tu pedido est\u00e1 vac\u00edo</h2>
-              <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                Explora el cat\u00e1logo y a\u00f1ade los productos que te interesen. Luego podr\u00e1s enviar la solicitud con todos los detalles.
-              </p>
-              <Button className="mt-5 rounded-full px-6" render={<Link href="/catalogo" />}>
-                Explorar cat\u00e1logo
-              </Button>
-            </section>
-          ) : (
-            <>
-              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-                <section aria-label="Productos seleccionados" className="space-y-3">
-                  {orderLines.map((item) => {
-                    const label = item.shade
-                      ? `${item.product.name_prod} (${item.shade})`
-                      : item.product.name_prod;
-                    const price = parseFloat(item.product.price) || 0;
-                    return (
-                      <article key={`${item.productId}-${item.shade ?? ""}`} className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 shadow-sm sm:gap-4 sm:p-4">
-                        <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-24">
-                          <Image src={item.product.image ?? "/images/products/placeholder.jpg"} alt={item.product.name_prod} fill sizes="96px" className="object-cover" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h2 className="line-clamp-2 font-semibold">{label}</h2>
-                          <p className="mt-1 text-xs text-muted-foreground">${price.toFixed(2)} c/u</p>
-                          <p className="mt-1 font-mono font-bold text-primary">${(price * item.quantity).toFixed(2)}</p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
-                          <Button type="button" aria-label={`Quitar uno de ${label}`} onClick={() => updateQuantity(item.productId, item.quantity - 1, item.shade)} variant="ghost" size="icon-xs" className="size-8 rounded-full bg-card">
-                            <Minus size={14} aria-hidden="true" />
-                          </Button>
-                          <span className="w-6 text-center font-mono text-sm tabular-nums">{item.quantity}</span>
-                          <Button type="button" aria-label={`A\u00f1adir uno de ${label}`} onClick={() => updateQuantity(item.productId, item.quantity + 1, item.shade)} variant="ghost" size="icon-xs" className="size-8 rounded-full bg-card">
-                            <Plus size={14} aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </section>
-
-                <aside className="rounded-2xl bg-surface-soft p-5 sm:p-6 lg:sticky lg:top-28">
-                  <h2 className="font-heading text-xl font-bold">Datos de contacto</h2>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                    <label className="text-sm font-semibold">
-                      Tu nombre
-                      <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Ej. Sof\u00eda" autoComplete="name" className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" />
-                    </label>
-                    <label className="text-sm font-semibold">
-                      Tel\u00e9fono
-                      <input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Ej. 5551234567" autoComplete="tel" className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" />
-                    </label>
-                    <label className="text-sm font-semibold">
-                      Nota opcional
-                      <input value={customerNote} onChange={(event) => setCustomerNote(event.target.value)} placeholder="Ej. Quiero consultar los tonos" className="mt-1.5 w-full rounded-xl border border-border bg-card px-3 py-2.5 font-normal outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" />
-                    </label>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
+          <section aria-label="Productos seleccionados" className="space-y-3">
+            {orderLines.map((item) => {
+              const label = item.shade
+                ? `${item.product.name} (${item.shade})`
+                : item.product.name;
+              return (
+                <Card
+                  key={`${item.productId}-${item.shade ?? ""}`}
+                  className="flex-row items-center gap-3 rounded-2xl border-border/70 p-3 shadow-sm sm:gap-4 sm:p-4"
+                >
+                  <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-24">
+                    <Image
+                      src={item.product.image}
+                      alt={item.product.name}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
                   </div>
+                  <CardContent className="min-w-0 flex-1 p-0">
+                    <h2 className="line-clamp-2 font-semibold">{label}</h2>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      ${item.product.price.toFixed(2)} c/u
+                    </p>
+                    <p className="mt-1 font-mono font-bold text-primary">
+                      ${(item.product.price * item.quantity).toFixed(2)}
+                    </p>
+                  </CardContent>
+                  <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Quitar uno de ${label}`}
+                      onClick={() =>
+                        updateQuantity(
+                          item.productId,
+                          item.quantity - 1,
+                          item.shade,
+                        )
+                      }
+                      className="size-8 rounded-full bg-card"
+                    >
+                      <Minus size={14} aria-hidden="true" />
+                    </Button>
+                    <span className="w-6 text-center font-mono text-sm tabular-nums">
+                      {item.quantity}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Añadir uno de ${label}`}
+                      onClick={() =>
+                        updateQuantity(
+                          item.productId,
+                          item.quantity + 1,
+                          item.shade,
+                        )
+                      }
+                      className="size-8 rounded-full bg-card"
+                    >
+                      <Plus size={14} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
+          </section>
 
-                  {submitError && (
-                    <div className="mt-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">{submitError}</div>
-                  )}
-
-                  {orderError && (
-                    <div className="mt-3 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">{orderError}</div>
-                  )}
+          <Card className="gap-0 rounded-2xl border-0 bg-surface-soft p-5 sm:p-6 lg:sticky lg:top-28">
+            <CardHeader className="p-0">
+              <CardTitle className="font-heading text-xl font-bold">
+                Mensaje para WhatsApp
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <label className="text-sm font-semibold">
+                Tu nombre
+                <Input
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  placeholder="Ej. Sofía"
+                  autoComplete="name"
+                  className="mt-1.5 h-11 w-full rounded-xl border-border bg-card px-3 py-2.5 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Nota opcional
+                <Input
+                  value={customerNote}
+                  onChange={(event) => setCustomerNote(event.target.value)}
+                  placeholder="Ej. Quiero consultar los tonos"
+                  className="mt-1.5 h-11 w-full rounded-xl border-border bg-card px-3 py-2.5 font-normal"
+                />
+              </label>
+            </div>
 
                   <div className="mt-4 rounded-xl bg-card p-4">
                     <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Vista previa</p>
                     <pre aria-live="polite" className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">{message}</pre>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                    <span className="font-semibold">Total estimado</span>
-                    <span className="font-mono text-2xl font-bold text-primary">${total.toFixed(2)}</span>
-                  </div>
-
-                  <Button onClick={handleSubmit} disabled={creating || submitting} className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white disabled:opacity-50 disabled:pointer-events-none">
-                    {creating || submitting ? "Enviando\u2026" : "Enviar solicitud por WhatsApp"}
-                  </Button>
-                </aside>
-              </div>
-            </>
-          )}
-        </>
+            <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+              <span className="font-semibold">Total estimado</span>
+              <span className="font-mono text-2xl font-bold text-primary">
+                ${total.toFixed(2)}
+              </span>
+            </div>
+            <Button
+              nativeButton={false}
+              render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
+              className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white"
+            >
+              Enviar solicitud por WhatsApp
+            </Button>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </main>
   );

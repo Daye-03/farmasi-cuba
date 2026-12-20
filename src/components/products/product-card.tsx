@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface ProductCardProps {
   slug?: string;
@@ -61,13 +62,16 @@ export function ProductCard({
         )}
 
         {discountPercent !== null && (
-          <span className="absolute left-2 top-2 rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold text-stone-900 shadow-sm">
+          <Badge className="absolute left-2 top-2 h-auto rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold uppercase text-stone-900 shadow-sm hover:bg-brand-yellow">
             -{discountPercent}%
-          </span>
+          </Badge>
         )}
-        <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-green-800 shadow-sm">
+        <Badge
+          variant="secondary"
+          className="absolute right-2 top-2 h-auto rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-green-800 shadow-sm"
+        >
           {available ? "Disponible" : "Agotado"}
-        </span>
+        </Badge>
       </div>
 
       <CardContent className="flex flex-1 flex-col gap-2 border-t border-border p-3 sm:p-4">
@@ -100,7 +104,7 @@ export function ProductCard({
           disabled={!available}
           onClick={onAdd}
           aria-label={`Añadir ${name} al pedido`}
-          className="mt-auto w-full rounded-full"
+          className="mt-auto w-full rounded-full p-4"
           size="sm"
         >
           <ShoppingCart size={16} aria-hidden="true" />

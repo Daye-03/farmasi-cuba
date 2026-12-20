@@ -8,6 +8,7 @@ export function WhatsAppFloatButton() {
 
   return (
     <Button
+      nativeButton={false}
       render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
       aria-label="Contactar por WhatsApp"
       size="icon-lg"

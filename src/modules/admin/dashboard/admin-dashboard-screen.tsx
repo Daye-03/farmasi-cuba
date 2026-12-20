@@ -13,7 +13,7 @@ import {
   demoOfferData,
   demoProductDiscountData,
 } from "@/modules/admin/mock-data";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AdminSummaryCard } from "@/components/common/admin-summary-card";
 import {

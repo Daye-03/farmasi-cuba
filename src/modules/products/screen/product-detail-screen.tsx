@@ -11,7 +11,8 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/hooks/use-products";
+import { Badge } from "@/components/ui/badge";
+import type { Product } from "@/data/products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
 
@@ -51,6 +52,11 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             sizes="(max-width: 1023px) 100vw, 55vw"
             className="object-cover"
           />
+          {product.badge && (
+            <Badge className="absolute left-4 top-4 h-auto rounded-full bg-brand-yellow px-4 py-2 text-xs font-bold uppercase text-stone-900 shadow-sm hover:bg-brand-yellow">
+              {product.badge}
+            </Badge>
+          )}
         </div>
 
         <div className="flex flex-col gap-6 py-1 lg:py-4">
@@ -75,9 +81,9 @@ export function ProductDetailScreen({ product }: { product: Product }) {
                 <span className="font-mono text-base text-muted-foreground line-through">
                   ${product.original_price.toFixed(2)}
                 </span>
-                <span className="rounded-full bg-brand-yellow/40 px-2.5 py-1 text-xs font-bold">
+                <Badge className="h-auto rounded-full bg-brand-yellow/40 px-2.5 py-1 text-xs font-bold text-foreground hover:bg-brand-yellow/40">
                   Oferta
-                </span>
+                </Badge>
               </>
             )}
           </div>
@@ -96,11 +102,10 @@ export function ProductDetailScreen({ product }: { product: Product }) {
                   <Button
                     key={option}
                     type="button"
+                    variant={shade === option ? "default" : "outline"}
                     aria-pressed={shade === option}
                     onClick={() => setShade(option)}
-                    variant={shade === option ? "default" : "outline"}
-                    size="sm"
-                    className="rounded-full px-4"
+                    className="h-10 rounded-full px-4 text-sm font-medium"
                   >
                     {option}
                   </Button>
@@ -113,10 +118,10 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             <div className="flex items-center gap-1 rounded-full bg-muted p-1">
               <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 aria-label="Disminuir cantidad"
                 onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-                variant="ghost"
-                size="icon"
                 className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Minus size={16} aria-hidden="true" />
@@ -126,10 +131,10 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               </span>
               <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 aria-label="Aumentar cantidad"
                 onClick={() => setQuantity((current) => current + 1)}
-                variant="ghost"
-                size="icon"
                 className="size-10 rounded-full bg-card shadow-sm"
               >
                 <Plus size={16} aria-hidden="true" />
@@ -144,6 +149,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
               Añadir al pedido
             </Button>
             <Button
+              nativeButton={false}
               render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
               className="hidden min-h-11 rounded-full bg-brand-whatsapp px-5 !text-white hover:bg-brand-whatsapp/90 hover:!text-white sm:inline-flex"
             >
@@ -151,7 +157,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             </Button>
           </div>
 
-          {product.benefits && product.benefits.length > 0 && (
+          {/* {product.benefits && product.benefits.length > 0 && ( */}
             <section className="rounded-2xl bg-muted/60 p-5">
               <h2 className="mb-3 font-heading font-bold">
                 ¿Por qué te va a encantar?
@@ -172,7 +178,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
                 ))}
               </ul>
             </section>
-          )}
+          {/* )} */}
         </div>
       </div>
 
@@ -186,6 +192,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
           Añadir al pedido
         </Button>
         <Button
+          nativeButton={false}
           render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
           className="min-h-11 rounded-full bg-brand-whatsapp px-4 !text-white hover:bg-brand-whatsapp/90 hover:!text-white"
         >

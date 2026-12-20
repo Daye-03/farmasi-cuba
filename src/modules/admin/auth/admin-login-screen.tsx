@@ -1,10 +1,25 @@
 
+"use client";
+
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { FarmasiLogo } from "@/components/logo-farmasi";
-import { LoginForm } from "@/modules/admin/auth/login-form";
+import { Field, FieldLabel } from "@/components/ui/field";
 
 export function AdminLoginScreen() {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(
+      "La autenticación todavía no está configurada. No se inició ninguna sesión.",
+    );
+  }
+
   return (
     <main className="flex min-h-dvh items-center justify-center bg-[#f7f6f3] px-4 py-8 text-stone-900 sm:px-6">
       <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xl shadow-stone-900/5">
@@ -76,11 +91,76 @@ export function AdminLoginScreen() {
                 Ingresa tus credenciales para acceder al panel de administración.
               </p>
 
-              <LoginForm />
+              <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                <Field>
+                  <FieldLabel htmlFor="admin-email">
+                    Correo electrónico
+                  </FieldLabel>
+                  <Input
+                    id="admin-email"
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                    placeholder="nombre@ejemplo.com"
+                    className="h-12 rounded-xl border-stone-200 bg-white px-4"
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="admin-password">
+                    Contraseña
+                  </FieldLabel>
+                  <div className="relative">
+                    <Input
+                      id="admin-password"
+                      name="password"
+                      type={passwordVisible ? "text" : "password"}
+                      autoComplete="current-password"
+                      required
+                      placeholder="Escribe tu contraseña"
+                      className="h-12 rounded-xl border-stone-200 bg-white px-4 pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPasswordVisible((visible) => !visible)}
+                      aria-label={
+                        passwordVisible
+                          ? "Ocultar contraseña"
+                          : "Mostrar contraseña"
+                      }
+                      className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-stone-400 transition-colors hover:text-stone-700"
+                    >
+                      {passwordVisible ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </Field>
+
+                {message && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
+                  >
+                    {message}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  className="h-12 w-full rounded-xl bg-[#a90032] text-base font-semibold text-white hover:bg-[#8e002a]"
+                >
+                  <LockKeyhole size={17} aria-hidden="true" />
+                  Iniciar sesión
+                </Button>
+              </form>
 
               <p className="mt-6 text-center text-xs leading-relaxed text-stone-400">
-                Solo las cuentas autorizadas como administradoras o personal
-                pueden acceder al panel.
+                La autenticación aún no está conectada en este prototipo.
+                Contacta al administrador de la tienda si necesitas acceso.
               </p>
             </div>
           </section>
