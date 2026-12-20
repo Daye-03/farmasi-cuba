@@ -1,6 +1,4 @@
-import { notFound } from "next/navigation";
-import { getProductBySlug } from "@/data/products";
-import { ProductDetailScreen } from "@/modules/products/screen/product-detail-screen";
+import { ProductoClient } from "./producto-client";
 
 interface ProductoProps {
   params: Promise<{ slug: string }>;
@@ -8,9 +6,5 @@ interface ProductoProps {
 
 export default async function Producto({ params }: ProductoProps) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
-
-  if (!product) notFound();
-
-  return <ProductDetailScreen product={product} />;
+  return <ProductoClient slug={slug} />;
 }

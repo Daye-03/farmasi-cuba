@@ -1,24 +1,31 @@
+"use client";
+
 import { CatalogScreen } from "@/modules/catalog/screen/catalog-screen";
+import { useProducts } from "@/hooks/use-products";
 
-interface CatalogoProps {
-  searchParams: Promise<{
-    categoria?: string | string[];
-    q?: string | string[];
-  }>;
-}
+export default function CatalogoPage() {
+  const { products, categories, loading, error } = useProducts();
 
-export default async function Catalogo({ searchParams }: CatalogoProps) {
-  const params = await searchParams;
-  const category = Array.isArray(params.categoria)
-    ? params.categoria[0]
-    : params.categoria;
-  const query = Array.isArray(params.q) ? params.q[0] : params.q;
+  if (loading) {
+    return (
+      <main className="min-h-[65vh] flex items-center justify-center">
+        <p className="text-muted-foreground">Cargando catálogo…</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-[65vh] flex items-center justify-center">
+        <p className="text-destructive">{error}</p>
+      </main>
+    );
+  }
 
   return (
     <CatalogScreen
-      key={`${category ?? ""}-${query ?? ""}`}
-      initialCategory={category}
-      initialQuery={query}
+      products={products}
+      categories={categories}
     />
   );
 }

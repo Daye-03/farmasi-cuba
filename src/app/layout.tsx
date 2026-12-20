@@ -52,6 +52,7 @@ export default function RootLayout({
     <html
       lang="es"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={cn(instrumentSans.variable, redHatText.variable, splineSansMono.variable, "font-sans", geist.variable)}
     >
       <body>

@@ -11,7 +11,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/data/products";
+import type { Product } from "@/hooks/use-products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
 
@@ -21,11 +21,14 @@ export function ProductDetailScreen({ product }: { product: Product }) {
     product.shades?.[1] ?? product.shades?.[0] ?? "",
   );
   const { addItem } = useCart();
-  const orderName = shade ? `${product.name} (${shade})` : product.name;
-  const directOrderMessage = `${quantity}x ${orderName} - $${(product.price * quantity).toFixed(2)}`;
+  const orderName = shade ? `${product.name_prod} (${shade})` : product.name_prod;
+  const price = parseFloat(product.price) || 0;
+  const directOrderMessage = `${quantity}x ${orderName} - $${(price * quantity).toFixed(2)}`;
+  const stockLabel =
+    product.stock_quantity > 0 ? "Disponible" : "Últimas unidades";
 
   function addToOrder() {
-    addItem(product.id, quantity, shade || undefined);
+    addItem(product.product_id, quantity, shade || undefined);
   }
 
   return (
@@ -41,41 +44,36 @@ export function ProductDetailScreen({ product }: { product: Product }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:gap-10">
         <div className="relative aspect-square overflow-hidden rounded-3xl bg-card shadow-sm">
           <Image
-            src={product.image}
-            alt={product.name}
+            src={product.image ?? "/images/products/placeholder.jpg"}
+            alt={product.name_prod}
             fill
             priority
             sizes="(max-width: 1023px) 100vw, 55vw"
             className="object-cover"
           />
-          {product.badge && (
-            <span className="absolute left-4 top-4 rounded-full bg-brand-yellow px-4 py-2 text-xs font-bold uppercase text-stone-900 shadow-sm">
-              {product.badge}
-            </span>
-          )}
         </div>
 
         <div className="flex flex-col gap-6 py-1 lg:py-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              {product.category}
+              {product.category ?? ""}
             </p>
             <h1 className="mt-2 font-heading text-3xl font-bold leading-tight sm:text-4xl">
-              {product.name}
+              {product.name_prod}
             </h1>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              {product.description}
+              {product.description_prod ?? ""}
             </p>
           </div>
 
           <div className="flex items-baseline gap-3">
             <span className="font-mono text-3xl font-bold text-primary">
-              ${product.price.toFixed(2)}
+              ${price.toFixed(2)}
             </span>
-            {product.originalPrice !== undefined && (
+            {product.original_price !== null && product.original_price !== undefined && (
               <>
                 <span className="font-mono text-base text-muted-foreground line-through">
-                  ${product.originalPrice.toFixed(2)}
+                  ${product.original_price.toFixed(2)}
                 </span>
                 <span className="rounded-full bg-brand-yellow/40 px-2.5 py-1 text-xs font-bold">
                   Oferta
@@ -85,10 +83,10 @@ export function ProductDetailScreen({ product }: { product: Product }) {
           </div>
 
           <p className="text-sm font-semibold text-green-700">
-            {product.stock}
+            {stockLabel}
           </p>
 
-          {product.shades && (
+          {product.shades && product.shades.length > 0 && (
             <fieldset>
               <legend className="mb-3 text-sm font-semibold">
                 Elige tu tono{shade ? `: ${shade}` : ""}
@@ -153,26 +151,28 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             </Button>
           </div>
 
-          <section className="rounded-2xl bg-muted/60 p-5">
-            <h2 className="mb-3 font-heading font-bold">
-              ¿Por qué te va a encantar?
-            </h2>
-            <ul className="flex flex-col gap-3">
-              {product.benefits.map((benefit) => (
-                <li
-                  key={benefit}
-                  className="flex items-start gap-2 text-sm text-muted-foreground"
-                >
-                  <CheckCircle2
-                    size={18}
-                    className="mt-0.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {product.benefits && product.benefits.length > 0 && (
+            <section className="rounded-2xl bg-muted/60 p-5">
+              <h2 className="mb-3 font-heading font-bold">
+                ¿Por qué te va a encantar?
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {product.benefits.map((benefit) => (
+                  <li
+                    key={benefit}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
+                    <CheckCircle2
+                      size={18}
+                      className="mt-0.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
 

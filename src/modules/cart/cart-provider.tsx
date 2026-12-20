@@ -8,8 +8,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { products } from "@/data/products";
-
 export interface CartItem {
   productId: string;
   quantity: number;
@@ -42,7 +40,6 @@ function isCartItem(value: unknown): value is CartItem {
   const item = value as Partial<CartItem>;
   return (
     typeof item.productId === "string" &&
-    products.some((product) => product.id === item.productId) &&
     Number.isInteger(item.quantity) &&
     (item.quantity ?? 0) > 0 &&
     (item.shade === undefined || typeof item.shade === "string")
@@ -115,8 +112,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (productId: string, quantity = 1, shade?: string) => {
       if (
         quantity < 1 ||
-        !Number.isInteger(quantity) ||
-        !products.some((product) => product.id === productId)
+        !Number.isInteger(quantity)
       ) {
         return;
       }

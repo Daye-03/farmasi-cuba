@@ -1,14 +1,14 @@
-"use client";
-
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, PackageSearch, ShoppingBag } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
-import { categories, products } from "@/data/products";
 import { useCart } from "@/modules/cart/cart-provider";
+import type { Product, Category } from "@/hooks/use-products";
 
 interface CatalogScreenProps {
+  products: Product[];
+  categories: Category[];
   initialCategory?: string;
   initialQuery?: string;
 }
@@ -16,12 +16,14 @@ interface CatalogScreenProps {
 const allCategory = "Todos";
 
 export function CatalogScreen({
+  products,
+  categories,
   initialCategory,
   initialQuery = "",
 }: CatalogScreenProps) {
   const [activeCategory, setActiveCategory] = useState(
     categories.find((category) => category.name === initialCategory)?.name ??
-    allCategory,
+      allCategory,
   );
   const [query, setQuery] = useState(initialQuery);
   const { addItem, itemCount } = useCart();
@@ -34,12 +36,12 @@ export function CatalogScreen({
         product.category === activeCategory;
       const matchesQuery =
         !normalizedQuery ||
-        `${product.name} ${product.category}`
+        `${product.name_prod} ${product.category}`
           .toLocaleLowerCase("es")
           .includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, query]);
+  }, [activeCategory, query, products]);
 
   const filterOptions = [allCategory, ...categories.map(({ name }) => name)];
 
@@ -149,14 +151,14 @@ export function CatalogScreen({
               <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 md:gap-4">
                 {filteredProducts.map((product) => (
                   <ProductCard
-                    key={product.id}
+                    key={product.product_id}
                     slug={product.slug}
-                    name={product.name}
-                    category={product.category}
-                    image={product.image}
-                    price={product.price}
-                    originalPrice={product.originalPrice}
-                    onAdd={() => addItem(product.id)}
+                    name={product.name_prod}
+                    category={product.category ?? ""}
+                    image={product.image ?? "/images/products/placeholder.jpg"}
+                    price={parseFloat(product.price) || 0}
+                    originalPrice={product.original_price ?? undefined}
+                    onAdd={() => addItem(product.product_id)}
                   />
                 ))}
               </div>
