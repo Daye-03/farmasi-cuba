@@ -16,24 +16,55 @@ export function useAuth() {
 
   useEffect(() => {
     const supabase = createClient();
+    let active = true;
 
-    supabase.auth.getUser().then(async ({ data: { user: u }, error }) => {
-      if (error || !u) {
+    async function loadProfile(userId: string) {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id_user", userId)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (active) setProfile(data);
+      } catch (error) {
+        console.error("Error al cargar el perfil administrativo", error);
+        if (active) setProfile(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null;
+
+      if (!active) return;
+
+      setUser(
+        currentUser
+          ? { id: currentUser.id, email: currentUser.email ?? null }
+          : null,
+      );
+
+      if (!currentUser) {
+        setProfile(null);
         setLoading(false);
         return;
       }
 
-      setUser({ id: u.id, email: u.email ?? null });
-
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id_user", u.id)
-        .single();
-
-      setProfile(prof ?? null);
-      setLoading(false);
+      setLoading(true);
+      setTimeout(() => {
+        if (active) void loadProfile(currentUser.id);
+      }, 0);
     });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const isAdmin = profile?.role === "admin" || profile?.role === "staff";
