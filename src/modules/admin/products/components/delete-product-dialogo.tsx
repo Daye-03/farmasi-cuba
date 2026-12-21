@@ -8,18 +8,20 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AdminProduct } from "@/modules/admin/mock-data";
+import type { AdminProductWithImages } from "../actions";
 
 interface DeleteProductDialogProps {
-  product: AdminProduct | null;
+  product: AdminProductWithImages | null;
   onCancel: () => void;
   onConfirm: () => void;
+  isSubmitting: boolean;
 }
 
 export function DeleteProductDialog({
   product,
   onCancel,
   onConfirm,
+  isSubmitting,
 }: DeleteProductDialogProps) {
   return (
     <Dialog
@@ -46,15 +48,16 @@ export function DeleteProductDialog({
           id="delete-product-description"
           className="mt-2 text-sm leading-relaxed text-stone-500"
         >
-          Se eliminará <strong>{product?.name_prod}</strong> de esta
-          demostración. Esta acción no se puede deshacer hasta recargar la
-          página.
+          Se eliminará{" "}
+          <strong>{product?.name_prod}</strong>
+          de Supabase. Esta acción no se puede deshacer.
         </DialogDescription>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
             onClick={onCancel}
+            disabled={isSubmitting}
             className="h-11 rounded-xl px-5 text-sm font-semibold text-stone-600 hover:bg-stone-50"
           >
             Cancelar
@@ -63,10 +66,11 @@ export function DeleteProductDialog({
             type="button"
             variant="destructive"
             onClick={onConfirm}
+            disabled={isSubmitting}
             className="h-11 rounded-xl px-5 text-sm font-bold"
           >
             <Trash2 size={16} aria-hidden="true" />
-            Eliminar producto
+            {isSubmitting ? "Eliminando…" : "Eliminar producto"}
           </Button>
         </div>
       </DialogContent>

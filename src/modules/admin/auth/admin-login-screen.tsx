@@ -3,21 +3,76 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { createClient } from "@/lib/supabase/client";
 
 export function AdminLoginScreen() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage(
-      "La autenticación todavía no está configurada. No se inició ninguna sesión.",
-    );
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    const supabase = createClient();
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        console.error("Error al iniciar sesión en el panel administrativo", error);
+        setErrorMessage(
+          error.message === "Invalid login credentials"
+            ? "El correo o la contraseña no son correctos."
+            : "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        );
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id_user", data.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Error al verificar el rol administrativo", profileError);
+        await supabase.auth.signOut();
+        setErrorMessage(
+          "No se pudo verificar el permiso de esta cuenta. Comprueba su perfil en Supabase.",
+        );
+        return;
+      }
+
+      if (profile?.role !== "admin" && profile?.role !== "staff") {
+        await supabase.auth.signOut();
+        setErrorMessage(
+          "Esta cuenta no tiene permisos para acceder al panel administrativo.",
+        );
+        return;
+      }
+
+      router.replace("/admin");
+      router.refresh();
+    } catch (error) {
+      console.error("Error inesperado durante el inicio de sesión", error);
+      setErrorMessage("Ocurrió un error inesperado. Inténtalo de nuevo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -102,6 +157,8 @@ export function AdminLoginScreen() {
                     type="email"
                     autoComplete="username"
                     required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                     placeholder="nombre@ejemplo.com"
                     className="h-12 rounded-xl border-stone-200 bg-white px-4"
                   />
@@ -118,11 +175,14 @@ export function AdminLoginScreen() {
                       type={passwordVisible ? "text" : "password"}
                       autoComplete="current-password"
                       required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
                       placeholder="Escribe tu contraseña"
                       className="h-12 rounded-xl border-stone-200 bg-white px-4 pr-12"
                     />
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => setPasswordVisible((visible) => !visible)}
                       aria-label={
                         passwordVisible
@@ -140,27 +200,27 @@ export function AdminLoginScreen() {
                   </div>
                 </Field>
 
-                {message && (
+                {errorMessage && (
                   <p
                     role="alert"
                     className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
                   >
-                    {message}
+                    {errorMessage}
                   </p>
                 )}
 
                 <Button
                   type="submit"
+                  disabled={isSubmitting}
                   className="h-12 w-full rounded-xl bg-[#a90032] text-base font-semibold text-white hover:bg-[#8e002a]"
                 >
                   <LockKeyhole size={17} aria-hidden="true" />
-                  Iniciar sesión
+                  {isSubmitting ? "Iniciando sesión…" : "Iniciar sesión"}
                 </Button>
               </form>
 
               <p className="mt-6 text-center text-xs leading-relaxed text-stone-400">
-                La autenticación aún no está conectada en este prototipo.
-                Contacta al administrador de la tienda si necesitas acceso.
+                Si no tienes credenciales, contacta al administrador de la tienda.
               </p>
             </div>
           </section>

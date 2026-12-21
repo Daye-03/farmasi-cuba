@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { Pencil, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,15 +10,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { AdminProduct } from "@/modules/admin/mock-data";
+import type { AdminProductWithImages } from "../actions";
 
 interface TableProductProps {
-  products: AdminProduct[];
-  getCategoryName: (categoryId: number | null) => string;
+  products: AdminProductWithImages[];
+  getCategoryName: (categoryId: string | null) => string;
   formatPrice: (price: number) => string;
-  onToggle: (productId: number, field: "available" | "featured") => void;
-  onEdit: (product: AdminProduct) => void;
-  onDelete: (product: AdminProduct) => void;
+  onToggle: (productId: string, field: "available" | "featured") => void;
+  onEdit: (product: AdminProductWithImages) => void;
+  onDelete: (product: AdminProductWithImages) => void;
 }
 
 export function TableProduct({
@@ -74,12 +72,12 @@ export function TableProduct({
                   </Badge>
                 </TableCell>
                 <TableCell className="px-4 py-3 font-mono text-sm font-semibold">
-                  {formatPrice(product.price)}
+                  {formatPrice(Number(product.price))}
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <AvailabilityToggle
                     available={product.available}
-                    onClick={() => onToggle(product.id, "available")}
+                    onClick={() => onToggle(product.product_id, "available")}
                   />
                 </TableCell>
                 <TableCell className="px-4 py-3">
@@ -89,7 +87,7 @@ export function TableProduct({
                     size="icon"
                     aria-pressed={product.featured}
                     aria-label={`${product.featured ? "Quitar de" : "Añadir a"} destacados: ${product.name_prod}`}
-                    onClick={() => onToggle(product.id, "featured")}
+                    onClick={() => onToggle(product.product_id, "featured")}
                     className={`size-9 rounded-lg transition-colors ${
                       product.featured
                         ? "bg-amber-50 text-amber-600"
@@ -145,7 +143,7 @@ export function TableProduct({
                     {product.name_prod}
                   </h4>
                   <p className="mt-1 font-mono text-sm font-bold text-[#b80035]">
-                    {formatPrice(product.price)}
+                    {formatPrice(Number(product.price))}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">
@@ -182,14 +180,14 @@ export function TableProduct({
               <div className="mt-3 flex items-center justify-between">
                 <AvailabilityToggle
                   available={product.available}
-                  onClick={() => onToggle(product.id, "available")}
+                  onClick={() => onToggle(product.product_id, "available")}
                 />
                 <Button
                   type="button"
                   variant={product.featured ? "secondary" : "outline"}
                   aria-pressed={product.featured}
                   aria-label={`${product.featured ? "Quitar de" : "Añadir a"} destacados: ${product.name_prod}`}
-                  onClick={() => onToggle(product.id, "featured")}
+                  onClick={() => onToggle(product.product_id, "featured")}
                   className={`h-8 rounded-full px-2.5 text-xs font-semibold ${
                     product.featured
                       ? "bg-amber-50 text-amber-700"
@@ -218,7 +216,7 @@ function ProductThumbnail({
   product,
   large = false,
 }: {
-  product: AdminProduct;
+  product: AdminProductWithImages;
   large?: boolean;
 }) {
   return (
@@ -228,7 +226,7 @@ function ProductThumbnail({
       }`}
     >
       <Image
-        src={product.image}
+        src={product.image ?? "/images/products/placeholder.jpg"}
         alt=""
         fill
         sizes={large ? "72px" : "48px"}
