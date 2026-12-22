@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
+import { useStoreSettings } from "@/modules/store/store-settings-provider";
 import type { Product } from "@/hooks/use-products";
 
 interface OrderScreenProps {
@@ -43,6 +44,7 @@ export function OrderScreen({
   orderError,
 }: OrderScreenProps) {
   const { items, itemCount, updateQuantity, clearCart } = useCart();
+  const { whatsappNumber } = useStoreSettings();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerNote, setCustomerNote] = useState("");
@@ -342,7 +344,7 @@ export function OrderScreen({
             )}
             <Button
               nativeButton={false}
-              render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
+              render={<a href={getWhatsAppUrl(message, whatsappNumber)} target="_blank" rel="noopener noreferrer" />}
               className="mt-4 min-h-12 w-full rounded-full bg-brand-whatsapp px-5 !text-white shadow-sm hover:bg-brand-whatsapp/90 hover:!text-white"
             >
               Enviar solicitud por WhatsApp

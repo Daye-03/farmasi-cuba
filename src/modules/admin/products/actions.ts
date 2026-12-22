@@ -2,10 +2,13 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import {
+  MAX_IMAGE_FILE_BYTES,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 
 const STORAGE_BUCKET = "product-images";
-const MAX_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
-const MAX_SERVER_ACTION_UPLOAD_BYTES = 24 * 1024 * 1024;
+const MAX_SERVER_ACTION_UPLOAD_BYTES = MAX_IMAGE_FILE_BYTES;
 
 function getImageFileExtension(file: File): string {
   return file.name.match(/\.[a-zA-Z0-9]{1,10}$/)?.[0] ?? "";
@@ -18,13 +21,13 @@ function validateProductImages(files: File[]): string | null {
         !file.type.startsWith("image/") || file.size > MAX_IMAGE_FILE_BYTES,
     )
   ) {
-    return "Cada imagen debe ser válida y no superar 10 MB.";
+    return `Cada imagen debe ser válida y no superar ${MAX_IMAGE_SIZE_LABEL}.`;
   }
   if (
     files.reduce((total, file) => total + file.size, 0) >
     MAX_SERVER_ACTION_UPLOAD_BYTES
   ) {
-    return "El tamaño total de las imágenes no puede superar 24 MB.";
+    return `El tamaño total de las imágenes no puede superar ${MAX_IMAGE_SIZE_LABEL}.`;
   }
   return null;
 }

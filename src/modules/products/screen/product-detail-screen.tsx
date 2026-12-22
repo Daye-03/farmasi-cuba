@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Product } from "@/hooks/use-products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
+import { useStoreSettings } from "@/modules/store/store-settings-provider";
 
 export function ProductDetailScreen({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
@@ -22,6 +23,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
     product.shades?.[1] ?? product.shades?.[0] ?? "",
   );
   const { addItem } = useCart();
+  const { whatsappNumber } = useStoreSettings();
   const orderName = shade ? `${product.name_prod} (${shade})` : product.name_prod;
   const price = parseFloat(product.price) || 0;
   const directOrderMessage = `${quantity}x ${orderName} - $${(price * quantity).toFixed(2)}`;
@@ -150,7 +152,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
             </Button>
             <Button
               nativeButton={false}
-              render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+              render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`, whatsappNumber)} target="_blank" rel="noopener noreferrer" />}
               className="hidden min-h-11 rounded-full bg-brand-whatsapp px-5 !text-white hover:bg-brand-whatsapp/90 hover:!text-white sm:inline-flex"
             >
               Pedir directo
@@ -193,7 +195,7 @@ export function ProductDetailScreen({ product }: { product: Product }) {
         </Button>
         <Button
           nativeButton={false}
-          render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`)} target="_blank" rel="noopener noreferrer" />}
+          render={<a href={getWhatsAppUrl(`Hola, quiero pedir ${directOrderMessage}`, whatsappNumber)} target="_blank" rel="noopener noreferrer" />}
           className="min-h-11 rounded-full bg-brand-whatsapp px-4 !text-white hover:bg-brand-whatsapp/90 hover:!text-white"
         >
           WhatsApp

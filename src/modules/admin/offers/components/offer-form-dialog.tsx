@@ -2,7 +2,12 @@
 "use client";
 
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Upload, X } from "lucide-react";
+import { AppImage as Image } from "@/components/app-image";
+import {
+  isImageFileTooLarge,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,16 +32,18 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 
-import {
-  demoProductData,
-  type AdminOffer,
-} from "@/modules/admin/mock-data";
+import type {
+  AdminOfferProduct,
+  AdminOfferType,
+} from "../actions";
 
 export type OfferForm = {
   name: string;
-  type: AdminOffer["type"];
+  type: AdminOfferType;
   discount: string;
-  productIds: number[];
+  productIds: string[];
+  image: string;
+  imageFile: File | null;
 };
 
 interface OfferFormDialogProps {
@@ -44,8 +51,11 @@ interface OfferFormDialogProps {
   editingOfferId: string | null;
   form: OfferForm;
   formError: string;
+  products: AdminOfferProduct[];
   onClose: () => void;
   onFormChange: Dispatch<SetStateAction<OfferForm>>;
+  onFormError: (message: string) => void;
+  onMakePreviewUrl: (file: File) => string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
@@ -60,8 +70,11 @@ export function OfferFormDialog({
   editingOfferId,
   form,
   formError,
+  products,
   onClose,
   onFormChange,
+  onFormError,
+  onMakePreviewUrl,
   onSubmit,
 }: OfferFormDialogProps) {
   return (
@@ -128,6 +141,82 @@ export function OfferFormDialog({
               placeholder="Ej. Combo Piel Radiante"
               className="h-11 w-full rounded-xl border-stone-200 bg-white px-3 text-sm placeholder:text-stone-400"
             />
+          </Field>
+
+          {/* Imagen de la oferta */}
+          <Field>
+            <FieldLabel htmlFor="offer-image">
+              {form.type === "combo"
+                ? "Imagen del combo"
+                : "Imagen de la oferta"}
+              <span className="ml-1 text-xs font-normal text-stone-400">
+                (opcional)
+              </span>
+            </FieldLabel>
+
+            <div className="flex items-center gap-4">
+              <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+                {form.image ? (
+                  <Image
+                    src={form.image}
+                    alt="Vista previa de la oferta"
+                    fill
+                    unoptimized
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center text-stone-400">
+                    <Upload size={18} aria-hidden="true" />
+                    <span className="mt-1 text-[10px]">Sin imagen</span>
+                  </div>
+                )}
+              </div>
+
+              <label
+                htmlFor="offer-image"
+                className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 px-3 text-center text-xs font-semibold text-stone-600 transition-colors hover:border-[#b80035] hover:bg-[#fff6f3]"
+              >
+                <Upload size={16} aria-hidden="true" />
+                {form.image ? "Cambiar imagen" : "Seleccionar archivo"}
+
+                <input
+                  id="offer-image"
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    if (!file.type.startsWith("image/")) {
+                      onFormError("Selecciona un archivo de imagen válido.");
+                      event.currentTarget.value = "";
+                      return;
+                    }
+                    if (isImageFileTooLarge(file)) {
+                      onFormError(
+                        `La imagen no puede superar ${MAX_IMAGE_SIZE_LABEL}.`,
+                      );
+                      event.currentTarget.value = "";
+                      return;
+                    }
+
+                    onFormError("");
+                    onFormChange((current) => ({
+                      ...current,
+                      image: onMakePreviewUrl(file),
+                      imageFile: file,
+                    }));
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </label>
+            </div>
+
+            <FieldDescription>
+              Si no seleccionas una, se usará la imagen del primer producto.
+              Máximo {MAX_IMAGE_SIZE_LABEL}.
+            </FieldDescription>
           </Field>
 
           {/* Tipo y descuento */}
@@ -227,59 +316,71 @@ export function OfferFormDialog({
 
             <FieldGroup className="mt-2 max-h-48 gap-1 overflow-y-auto rounded-xl border border-stone-200 p-2">
 
-              {demoProductData.map((product) => {
-                const checked = form.productIds.includes(product.id);
+              {products.length === 0 ? (
+                <p className="px-2 py-4 text-center text-xs text-stone-500">
+                  No hay productos disponibles para asociar.
+                </p>
+              ) : (
+                products.map((product) => {
+                  const checked = form.productIds.includes(product.product_id);
 
-                return (
-                  <Field
-                    key={product.id}
-                    orientation="horizontal"
-                    className="cursor-pointer rounded-lg px-2 py-2 hover:bg-stone-50"
-                  >
-                    <input
-                      id={`product-${product.id}`}
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(event) =>
-                        onFormChange((current) => {
-                          if (event.target.checked) {
+                  return (
+                    <Field
+                      key={product.product_id}
+                      orientation="horizontal"
+                      className="cursor-pointer rounded-lg px-2 py-2 hover:bg-stone-50"
+                    >
+                      <input
+                        id={`product-${product.product_id}`}
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) =>
+                          onFormChange((current) => {
+                            if (event.target.checked) {
+                              return {
+                                ...current,
+                                productIds:
+                                  current.type === "individual"
+                                    ? [product.product_id]
+                                    : current.productIds.includes(
+                                          product.product_id,
+                                        )
+                                      ? current.productIds
+                                      : [
+                                          ...current.productIds,
+                                          product.product_id,
+                                        ],
+                              };
+                            }
+
                             return {
                               ...current,
-                              productIds:
-                                current.type === "individual"
-                                  ? [product.id]
-                                  : current.productIds.includes(product.id)
-                                    ? current.productIds
-                                    : [...current.productIds, product.id],
+                              productIds: current.productIds.filter(
+                                (productId) =>
+                                  productId !== product.product_id,
+                              ),
                             };
-                          }
+                          })
+                        }
+                        className="size-4 shrink-0 accent-[#b80035]"
+                      />
 
-                          return {
-                            ...current,
-                            productIds: current.productIds.filter(
-                              (productId) => productId !== product.id,
-                            ),
-                          };
-                        })
-                      }
-                      className="size-4 shrink-0 accent-[#b80035]"
-                    />
+                      <FieldLabel
+                        htmlFor={`product-${product.product_id}`}
+                        className="min-w-0 flex-1 cursor-pointer"
+                      >
+                        <span className="truncate text-sm font-medium text-stone-700">
+                          {product.name_prod}
+                        </span>
+                      </FieldLabel>
 
-                    <FieldLabel
-                      htmlFor={`product-${product.id}`}
-                      className="min-w-0 flex-1 cursor-pointer"
-                    >
-                      <span className="truncate text-sm font-medium text-stone-700">
-                        {product.name_prod}
+                      <span className="font-mono text-xs text-stone-500">
+                        {formatPrice(product.price)}
                       </span>
-                    </FieldLabel>
-
-                    <span className="font-mono text-xs text-stone-500">
-                      {formatPrice(product.price)}
-                    </span>
-                  </Field>
-                );
-              })}
+                    </Field>
+                  );
+                })
+              )}
 
             </FieldGroup>
           </FieldSet>
@@ -296,8 +397,7 @@ export function OfferFormDialog({
 
           {/* Información */}
           <div className="rounded-xl bg-stone-50 px-3 py-2.5 text-xs leading-relaxed text-stone-500">
-            En esta demostración la oferta se guarda solo en memoria;
-            no se publica en la tienda.
+            Los cambios se guardan en Supabase y se publican en la tienda.
           </div>
 
           {/* Acciones */}

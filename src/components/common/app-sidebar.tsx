@@ -85,7 +85,10 @@ export function AppSidebar() {
   }
 
   const currentSectionUsesSupabase =
-    pathname === "/admin/productos" || pathname === "/admin/categorias";
+    pathname === "/admin/productos" ||
+    pathname === "/admin/categorias" ||
+    pathname === "/admin/ofertas" ||
+    pathname === "/admin/configuracion";
   const connectionLabel =
     supabaseStatus === "checking"
       ? "Comprobando Supabase…"

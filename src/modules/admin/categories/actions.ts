@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import {
+  MAX_IMAGE_FILE_BYTES,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 import type { AdminCategory } from "./types";
 
 const STORAGE_BUCKET = "product-images";
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
 export async function getAdminCategoryRecords(): Promise<{
   categories: AdminCategory[];
@@ -65,9 +68,11 @@ export async function saveAdminCategory(
     imageFile instanceof File &&
     imageFile.size > 0 &&
     (!imageFile.type.startsWith("image/") ||
-      imageFile.size > MAX_IMAGE_SIZE)
+      imageFile.size > MAX_IMAGE_FILE_BYTES)
   ) {
-    return { error: "La imagen debe ser válida y pesar menos de 10 MB." };
+    return {
+      error: `La imagen debe ser válida y no superar ${MAX_IMAGE_SIZE_LABEL}.`,
+    };
   }
 
   const trimmedName = name.trim();

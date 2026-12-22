@@ -1,6 +1,8 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search, ShoppingBag } from "lucide-react";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { Button } from "@/components/ui/button";
@@ -9,6 +11,14 @@ import { Input } from "@/components/ui/input";
 
 export function Header() {
   const { itemCount } = useCart();
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const term = query.trim();
+    router.push(term ? `/catalogo?q=${encodeURIComponent(term)}` : "/catalogo");
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/95 backdrop-blur">
@@ -48,6 +58,7 @@ export function Header() {
           action="/catalogo"
           method="GET"
           role="search"
+          onSubmit={handleSearch}
           className="flex w-full min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3 py-1 shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-primary/20 lg:max-w-xl"
         >
           <Search
@@ -60,6 +71,8 @@ export function Header() {
             name="q"
             aria-label="Buscar productos FARMASI"
             placeholder="Busca labial, base VFX, Dr. C. Tuna..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
             className="h-10 min-w-0 flex-1 border-0 bg-transparent py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0"
           />
           <Button
@@ -78,12 +91,6 @@ export function Header() {
             className="text-sm font-semibold text-foreground transition-colors hover:text-primary"
           >
             Catálogo
-          </Link>
-          <Link
-            href="/#como-pedir"
-            className="text-sm font-semibold text-foreground transition-colors hover:text-primary"
-          >
-            Cómo pedir
           </Link>
           <Button
             type="button"

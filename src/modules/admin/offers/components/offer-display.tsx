@@ -1,33 +1,37 @@
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import { Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import type { AdminOffer } from "@/modules/admin/mock-data";
-import { demoProductData } from "@/modules/admin/mock-data";
+import type {
+  AdminOffer,
+  AdminOfferProduct,
+} from "../actions";
 
 export const discountedPrice = (price: number, discount: number) =>
   price * (1 - discount / 100);
 
 export function OfferCard({
   offer,
+  products: availableProducts,
   onEdit,
   onToggle,
 }: {
   offer: AdminOffer;
+  products: AdminOfferProduct[];
   onEdit: () => void;
   onToggle: () => void;
 }) {
   const products = offer.productIds
     .map((productId) =>
-      demoProductData.find((product) => product.id === productId),
+      availableProducts.find((product) => product.product_id === productId),
     )
-    .filter((product) => product !== undefined);
+    .filter((product): product is AdminOfferProduct => product !== undefined);
   const originalPrice = products.reduce(
     (sum, product) => sum + product.price,
     0,
   );
-  const image = products[0]?.image ?? demoProductData[0].image;
+  const image = offer.image || products[0]?.image || "/images/banner.jpg";
 
   return (
     <Card className="rounded-2xl border-stone-200 bg-white p-4 shadow-sm sm:p-5">
@@ -108,7 +112,7 @@ export function ProductImage({
   product,
   large = false,
 }: {
-  product: (typeof demoProductData)[number];
+  product: Pick<AdminOfferProduct, "image" | "name_prod">;
   large?: boolean;
 }) {
   return (
@@ -118,8 +122,8 @@ export function ProductImage({
       }`}
     >
       <Image
-        src={product.image}
-        alt=""
+        src={product.image ?? "/images/banner.jpg"}
+        alt={product.name_prod}
         fill
         sizes={large ? "56px" : "44px"}
         className="object-cover"

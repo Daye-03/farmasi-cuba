@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,12 +8,7 @@ import {
   Sparkles,
   Tags,
 } from "lucide-react";
-import { products, categories } from "@/data/products";
-import {
-  demoOfferData,
-  demoProductDiscountData,
-} from "@/modules/admin/mock-data";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AdminSummaryCard } from "@/components/common/admin-summary-card";
 import {
@@ -25,14 +20,35 @@ import {
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import { AppSidebar } from "@/components/common/app-sidebar";
+import { getAdminDashboardData } from "./queries";
 
-const recentProducts = products.slice(0, 5);
-const activeOfferCount =
-  demoOfferData.filter((offer) => offer.active).length +
-  Object.values(demoProductDiscountData).filter((discount) => discount > 0)
-    .length;
+export async function AdminDashboardScreen() {
+  const data = await getAdminDashboardData();
 
-export function AdminDashboardScreen() {
+  if (data.error) {
+    return (
+      <main className="h-dvh overflow-hidden bg-[#f7f6f3] text-stone-900">
+        <div className="flex h-full overflow-hidden">
+          <AppSidebar />
+          <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <HeaderAdmin
+              icon={<LayoutDashboard size={18} aria-hidden="true" />}
+              title="Resumen"
+            />
+            <NavMovil />
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
+                <p className="text-destructive">
+                  Error al conectar con Supabase: {data.error}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="h-dvh overflow-hidden bg-[#f7f6f3] text-stone-900">
       <div className="flex h-full overflow-hidden">
@@ -62,8 +78,8 @@ export function AdminDashboardScreen() {
                   </h2>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
                     Desde aquí podrás organizar tus productos y preparar la
-                    tienda para tus clientes. Este resumen usa información de
-                    muestra.
+                    tienda para tus clientes. Este resumen se actualiza con la
+                    información real de tu tienda.
                   </p>
                   <Button variant='secondary' className="mt-4">
                     <Link
@@ -84,14 +100,14 @@ export function AdminDashboardScreen() {
                     Vista general
                   </h2>
                   <p className="mt-1 text-xs text-stone-500">
-                    Datos de demostración del catálogo actual
+                    Datos actualizados desde Supabase
                   </p>
                 </div>
                 <Badge
                   variant="secondary"
-                  className="h-auto rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800"
+                  className="h-auto rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-800"
                 >
-                  Demo
+                  En vivo
                 </Badge>
               </div>
 
@@ -101,8 +117,8 @@ export function AdminDashboardScreen() {
               >
                 <AdminSummaryCard
                   label="Productos"
-                  value={String(products.length)}
-                  detail="En el catálogo de muestra"
+                  value={data.productCount}
+                  detail="En el catálogo de la tienda"
                   icon={<Package size={18} />}
                   accent="rose"
                   heading
@@ -110,8 +126,8 @@ export function AdminDashboardScreen() {
                 />
                 <AdminSummaryCard
                   label="Categorías"
-                  value={String(categories.length)}
-                  detail="Líneas configuradas"
+                  value={data.categoryCount}
+                  detail="Categorías activas"
                   icon={<Tags size={18} />}
                   accent="purple"
                   heading
@@ -119,8 +135,8 @@ export function AdminDashboardScreen() {
                 />
                 <AdminSummaryCard
                   label="Ofertas activas"
-                  value={String(activeOfferCount)}
-                  detail="Combos y descuentos de muestra"
+                  value={data.activeOfferCount}
+                  detail={`${data.activeComboCount} combos · ${data.discountedProductCount} productos con descuento`}
                   icon={<Sparkles size={18} />}
                   accent="amber"
                   heading
@@ -136,7 +152,7 @@ export function AdminDashboardScreen() {
                         Productos recientes
                       </CardTitle>
                       <p className="mt-1 text-xs text-stone-500">
-                        Selección del catálogo de muestra
+                        Últimos productos añadidos al catálogo
                       </p>
                     </div>
                     <Link
@@ -148,35 +164,41 @@ export function AdminDashboardScreen() {
                     </Link>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <ul className="divide-y divide-stone-100">
-                      {recentProducts.map((product) => (
-                        <li
-                          key={product.id}
-                          className="flex items-center gap-3 px-4 py-3 sm:px-5"
-                        >
-                          <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-stone-100">
-                            <Image
-                              src={product.image}
-                              alt=""
-                              fill
-                              sizes="48px"
-                              className="object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold">
-                              {product.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-stone-500">
-                              {product.category}
-                            </p>
-                          </div>
-                          <span className="font-mono text-sm font-bold text-stone-800">
-                            ${product.price.toFixed(2)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    {data.recentProducts.length > 0 ? (
+                      <ul className="divide-y divide-stone-100">
+                        {data.recentProducts.map((product) => (
+                          <li
+                            key={product.product_id}
+                            className="flex items-center gap-3 px-4 py-3 sm:px-5"
+                          >
+                            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-stone-100">
+                              <Image
+                                src={product.image}
+                                alt=""
+                                fill
+                                sizes="48px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold">
+                                {product.name}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-stone-500">
+                                {product.category}
+                              </p>
+                            </div>
+                            <span className="font-mono text-sm font-bold text-stone-800">
+                              ${product.price.toFixed(2)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="px-4 py-10 text-center text-sm text-stone-500 sm:px-5">
+                        Aún no hay productos en el catálogo.
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -213,7 +235,7 @@ export function AdminDashboardScreen() {
               </div>
 
               <p className="mt-6 text-center text-[11px] text-stone-400">
-                FARMASI Cuba · Panel administrativo · Prototipo de interfaz
+                FARMASI Cuba · Panel administrativo · Datos en tiempo real
               </p>
             </div>
           </div>

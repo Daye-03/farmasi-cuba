@@ -7,10 +7,11 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import {
   ImagePlus,
   Link2,
+  Loader2,
   Save,
   Settings,
 } from "lucide-react";
@@ -18,18 +19,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AdminDemoNotice } from "@/components/common/admin-notice";
+import { AdminStatusNotice } from "@/components/common/admin-notice";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import { AppSidebar } from "@/components/common/app-sidebar";
-
-interface StoreSettings {
-  storeName: string;
-  whatsappNumber: string;
-  instagramUrl: string;
-  facebookUrl: string;
-  deliveryInfo: string;
-}
+import {
+  isImageFileTooLarge,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
+import {
+  saveAdminSettings,
+  type AdminSettingsData,
+  type AdminStoreSettings,
+} from "./actions";
 
 interface BannerSettings {
   image: string;
@@ -44,33 +46,22 @@ interface BannerSettings {
   visible: boolean;
 }
 
-const initialSettings: StoreSettings = {
-  storeName: "Farmasi Cuba",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
-  instagramUrl: "",
-  facebookUrl: "",
-  deliveryInfo: "",
-};
-
-const initialBanner: BannerSettings = {
-  image: "/images/banner.jpg",
-  imageFile: null,
-  badge: "NUEVO STOCK · HASTA -25%",
-  title: "Tu belleza FARMASI en Cuba",
-  description:
-    "Descubre tus productos favoritos de belleza y cuidado personal. Elige lo que necesitas y solicita tu pedido fácilmente por WhatsApp.",
-  primaryAction: "Explorar catálogo",
-  primaryHref: "/catalogo",
-  secondaryAction: "Cómo pedir",
-  secondaryHref: "/#como-pedir",
-  visible: true,
-};
-
-export function AdminSettingsScreen() {
-  const [settings, setSettings] = useState(initialSettings);
-  const [banner, setBanner] = useState(initialBanner);
+export function AdminSettingsScreen({
+  initialData,
+}: {
+  initialData: AdminSettingsData;
+}) {
+  const [settings, setSettings] = useState<AdminStoreSettings>(
+    initialData.settings,
+  );
+  const [banner, setBanner] = useState<BannerSettings>(() => ({
+    ...initialData.banner,
+    imageFile: null,
+  }));
   const [notice, setNotice] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [bannerError, setBannerError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const imagePreviewUrl = useRef<string | null>(null);
 
   useEffect(
@@ -82,22 +73,25 @@ export function AdminSettingsScreen() {
     [],
   );
 
-  function updateSetting(field: keyof StoreSettings, value: string) {
+  function updateSetting(field: keyof AdminStoreSettings, value: string) {
     setSettings((current) => ({ ...current, [field]: value }));
     setNotice("");
+    setSubmitError("");
   }
 
   function updateBanner(
-    field: keyof Omit<BannerSettings, "imageFile" | "visible">,
+    field: keyof Omit<BannerSettings, "image" | "imageFile" | "visible">,
     value: string,
   ) {
     setBanner((current) => ({ ...current, [field]: value }));
     setNotice("");
+    setSubmitError("");
   }
 
   function toggleBannerVisibility() {
     setBanner((current) => ({ ...current, visible: !current.visible }));
     setNotice("");
+    setSubmitError("");
   }
 
   function handleBannerImageChange(event: ChangeEvent<HTMLInputElement>) {
@@ -106,6 +100,12 @@ export function AdminSettingsScreen() {
 
     if (!file.type.startsWith("image/")) {
       setBannerError("Selecciona un archivo de imagen válido.");
+      event.target.value = "";
+      return;
+    }
+
+    if (isImageFileTooLarge(file)) {
+      setBannerError(`La imagen no puede superar ${MAX_IMAGE_SIZE_LABEL}.`);
       event.target.value = "";
       return;
     }
@@ -125,11 +125,66 @@ export function AdminSettingsScreen() {
     setNotice("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(
-      "Cambios guardados en esta demostración. No se guardan al recargar ni modifican la tienda pública.",
-    );
+    if (isSaving) return;
+
+    setNotice("");
+    setSubmitError("");
+    setBannerError("");
+    setIsSaving(true);
+
+    try {
+      const formData = new FormData();
+      formData.append(
+        "payload",
+        JSON.stringify({
+          settings,
+          banner: {
+            badge: banner.badge,
+            title: banner.title,
+            description: banner.description,
+            primaryAction: banner.primaryAction,
+            primaryHref: banner.primaryHref,
+            secondaryAction: banner.secondaryAction,
+            secondaryHref: banner.secondaryHref,
+            visible: banner.visible,
+          },
+        }),
+      );
+      if (banner.imageFile) {
+        formData.append("banner_image", banner.imageFile);
+      }
+
+      const result = await saveAdminSettings(formData);
+
+      if ("error" in result) {
+        setSubmitError(result.error);
+        return;
+      }
+
+      if (banner.imageFile) {
+        if (imagePreviewUrl.current) {
+          URL.revokeObjectURL(imagePreviewUrl.current);
+          imagePreviewUrl.current = null;
+        }
+        setBanner((current) => ({
+          ...current,
+          image: result.bannerImage,
+          imageFile: null,
+        }));
+      }
+
+      setNotice(
+        "Cambios guardados correctamente. La tienda ya muestra la configuración actualizada.",
+      );
+    } catch {
+      setSubmitError(
+        "No se pudieron guardar los cambios. Revisa tu conexión e inténtalo de nuevo.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -157,19 +212,29 @@ export function AdminSettingsScreen() {
                 </p>
               </div>
 
-              <AdminDemoNotice>
-                <strong>Vista de demostración:</strong> estos datos no se
-                guardan ni actualizan la tienda pública hasta conectar el panel
-                con el backend.
-              </AdminDemoNotice>
+              {initialData.error && (
+                <p
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                >
+                  No se pudo cargar todo desde Supabase ({initialData.error}).
+                  Se muestran valores por defecto.
+                </p>
+              )}
+
+              {submitError && (
+                <p
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                >
+                  {submitError}
+                </p>
+              )}
 
               {notice && (
-                <p
-                  role="status"
-                  className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-                >
+                <AdminStatusNotice onDismiss={() => setNotice("")}>
                   {notice}
-                </p>
+                </AdminStatusNotice>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -190,8 +255,9 @@ export function AdminSettingsScreen() {
                         Mostrar banner en la tienda
                       </span>
                       <span className="mt-0.5 block text-xs text-stone-500">
-                        {banner.visible ? "Visible" : "Oculto"} cuando se conecte
-                        la configuración.
+                        {banner.visible
+                          ? "Visible en la página de inicio."
+                          : "Oculto en la página de inicio."}
                       </span>
                     </span>
                     <Input
@@ -275,8 +341,9 @@ export function AdminSettingsScreen() {
                         />
                       </label>
                       <p className="text-xs text-stone-500">
-                        La imagen seleccionada solo se previsualiza en esta
-                        sesión; no se sube a ningún servidor.
+                        Formatos de imagen permitidos, máximo{" "}
+                        {MAX_IMAGE_SIZE_LABEL}. Si no eliges una nueva, se
+                        conserva la imagen actual.
                       </p>
                       {bannerError && (
                         <p role="alert" className="text-xs font-medium text-red-700">
@@ -319,12 +386,12 @@ export function AdminSettingsScreen() {
                       <Input
                         type="text"
                         name="bannerSecondaryAction"
-                        required
                         value={banner.secondaryAction}
                         onChange={(event) =>
                           updateBanner("secondaryAction", event.target.value)
                         }
-                        className="mt-2 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm font-normal outline-none transition focus:border-[#b80035] focus:ring-2 focus:ring-[#b80035]/10"
+                        placeholder="Opcional"
+                        className="mt-2 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-[#b80035] focus:ring-2 focus:ring-[#b80035]/10"
                       />
                     </label>
                     <label className="block text-sm font-semibold text-stone-700">
@@ -332,12 +399,11 @@ export function AdminSettingsScreen() {
                       <Input
                         type="text"
                         name="bannerSecondaryHref"
-                        required
                         value={banner.secondaryHref}
                         onChange={(event) =>
                           updateBanner("secondaryHref", event.target.value)
                         }
-                        placeholder="/#como-pedir"
+                        placeholder="Opcional, p. ej. /#como-pedir"
                         className="mt-2 h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm font-normal outline-none transition placeholder:text-stone-400 focus:border-[#b80035] focus:ring-2 focus:ring-[#b80035]/10"
                       />
                     </label>
@@ -457,10 +523,19 @@ export function AdminSettingsScreen() {
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
                   <Button
                     type="submit"
+                    disabled={isSaving}
                     className="h-11 rounded-xl bg-[#b80035] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#9d002c]"
                   >
-                    <Save size={17} aria-hidden="true" />
-                    Guardar cambios
+                    {isSaving ? (
+                      <Loader2
+                        size={17}
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Save size={17} aria-hidden="true" />
+                    )}
+                    {isSaving ? "Guardando…" : "Guardar cambios"}
                   </Button>
                 </div>
               </form>

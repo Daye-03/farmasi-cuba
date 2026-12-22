@@ -27,6 +27,10 @@ import {
 import { CategoryList } from "./components/category-list";
 import { DeleteCategoryDialog } from "./components/delete-category-dialog";
 import type { AdminCategory } from "./types";
+import {
+  isImageFileTooLarge,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 
 const emptyForm: CategoryForm = { name: "", image: "", imageFile: null };
 
@@ -146,6 +150,10 @@ export function AdminCategoriesScreen() {
 
     if (!name) {
       setFormError("Escribe el nombre de la categoría.");
+      return;
+    }
+    if (form.imageFile && isImageFileTooLarge(form.imageFile)) {
+      setFormError(`La imagen no puede superar ${MAX_IMAGE_SIZE_LABEL}.`);
       return;
     }
     if (!form.image) {

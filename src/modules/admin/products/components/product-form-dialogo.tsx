@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import { Check, ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import {
+  isImageFileTooLarge,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 import {
   Field,
   FieldLabel,
@@ -26,13 +30,7 @@ import type {
   AdminProductWithImages,
 } from "../actions";
 
-interface GalleryImagePreview {
-  image_url: string;
-  file: File;
-  display_order: number;
-}
-
-export interface ProductFormDialogProps {
+interface ProductFormDialogProps {
   open: boolean;
   editingId: string | null;
   initialProduct: AdminProductWithImages | null;
@@ -73,7 +71,6 @@ export function ProductFormDialog({
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(
     initialProduct?.image ?? null,
   );
-  const [galleryImages, setGalleryImages] = useState<GalleryImagePreview[]>([]);
   const [error, setError] = useState<string | null>(null);
   const objectUrls = useRef(new Set<string>());
 
@@ -87,6 +84,12 @@ export function ProductFormDialog({
   const categoryOptions = initialCategories;
 
   function handleMainImageChange(file: File | null) {
+    if (file && isImageFileTooLarge(file)) {
+      setError(`La imagen no puede superar ${MAX_IMAGE_SIZE_LABEL}.`);
+      return;
+    }
+
+    setError(null);
     setMainImageFile(file);
     if (file) {
       const url = URL.createObjectURL(file);
@@ -95,32 +98,6 @@ export function ProductFormDialog({
     } else {
       setMainImagePreview(null);
     }
-  }
-
-  function handleGalleryChange(files: FileList | null) {
-    if (!files?.length) return;
-    const added: GalleryImagePreview[] = Array.from(files).map((file) => {
-      const url = URL.createObjectURL(file);
-      objectUrls.current.add(url);
-      return { image_url: url, file, display_order: 0 };
-    });
-    setGalleryImages((current) => [
-      ...current,
-      ...added.map((img, index) => ({ ...img, display_order: current.length + index })),
-    ]);
-  }
-
-  function removeGalleryImage(index: number) {
-    setGalleryImages((current) => {
-      const removed = current[index];
-      if (removed) {
-        objectUrls.current.delete(removed.image_url);
-        URL.revokeObjectURL(removed.image_url);
-      }
-      return current
-        .filter((_, itemIndex) => itemIndex !== index)
-        .map((item, itemIndex) => ({ ...item, display_order: itemIndex }));
-    });
   }
 
   function buildFormData(): FormData {
@@ -134,9 +111,6 @@ export function ProductFormDialog({
     if (mainImageFile) {
       formData.append("main_image", mainImageFile);
     }
-    galleryImages.forEach((img) => {
-      formData.append("gallery_images", img.file);
-    });
     return formData;
   }
 
@@ -158,17 +132,6 @@ export function ProductFormDialog({
       }
     }
   }
-
-  const displayedGallery =
-    galleryImages.length > 0
-      ? galleryImages.map((image) => ({
-          image_url: image.image_url,
-          file: image.file,
-        }))
-      : (initialProduct?.gallery ?? []).map((image) => ({
-          image_url: image.image_url,
-          file: null,
-        }));
 
   return (
     <Dialog
@@ -297,7 +260,7 @@ export function ProductFormDialog({
 
           <Field>
             <FieldLabel htmlFor="product_images">
-              Imágenes del producto
+              Imagen del producto
               {editingId === null && !mainImageFile && (
                 <span className="text-[#b80035]">*</span>
               )}
@@ -306,27 +269,17 @@ export function ProductFormDialog({
               id="product_images"
               type="file"
               accept="image/*"
-              multiple
               required={editingId === null && !mainImageFile}
               onChange={(event) => {
-                const files = event.target.files;
-                if (!files || files.length === 0) return;
-                const mainImage = files[0];
-                handleMainImageChange(mainImage);
-                if (files.length > 1) {
-                  const galleryFiles = new DataTransfer();
-                  Array.from(files)
-                    .slice(1)
-                    .forEach((file) => galleryFiles.items.add(file));
-                  handleGalleryChange(galleryFiles.files);
-                }
+                const file = event.target.files?.[0] ?? null;
+                handleMainImageChange(file);
                 event.currentTarget.value = "";
               }}
               className="admin-input file:mr-3 file:rounded-lg file:border-0 file:bg-[#fff0f3] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#9b1433]"
             />
             <FieldDescription>
-              Selecciona una o varias imágenes. La primera será la imagen
-              principal y las demás se añadirán a la galería.
+              Selecciona una sola imagen para el producto. Máximo{" "}
+              {MAX_IMAGE_SIZE_LABEL}.
             </FieldDescription>
           </Field>
 
@@ -350,46 +303,6 @@ export function ProductFormDialog({
               )}
             </div>
           </div>
-
-          {displayedGallery.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm font-semibold">
-                Galería de imágenes
-                <span className="ml-1 text-xs font-normal text-stone-400">
-                  ({displayedGallery.length})
-                </span>
-              </p>
-              <ul className="flex flex-wrap gap-3" aria-label="Imágenes de galería">
-                {displayedGallery.map((image, index) => (
-                  <li
-                    key={`${image.image_url}-${index}`}
-                    className="relative size-20 overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
-                  >
-                    <Image
-                      src={image.image_url}
-                      alt={`Imagen de galería ${index + 1}`}
-                      fill
-                      unoptimized
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                    {image.file && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="icon"
-                        aria-label={`Quitar imagen ${index + 1}`}
-                        onClick={() => removeGalleryImage(index)}
-                        className="absolute right-1 top-1 size-6 rounded-full bg-white/95 text-stone-700 shadow-sm hover:bg-white"
-                      >
-                        <X size={13} aria-hidden="true" />
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           <FieldGroup className="grid gap-3 rounded-2xl bg-stone-50 p-4 sm:grid-cols-2">
             <Field orientation="horizontal">

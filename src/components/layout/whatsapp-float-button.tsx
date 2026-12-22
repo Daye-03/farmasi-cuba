@@ -1,15 +1,24 @@
+"use client";
 
 import { MessageCircle } from "lucide-react";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { useStoreSettings } from "@/modules/store/store-settings-provider";
 import { Button } from "@/components/ui/button";
 
 export function WhatsAppFloatButton() {
+  const { whatsappNumber } = useStoreSettings();
   const message = "Hola, estoy interesado/a en realizar un pedido FARMASI.";
 
   return (
     <Button
       nativeButton={false}
-      render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}
+      render={
+        <a
+          href={getWhatsAppUrl(message, whatsappNumber)}
+          target="_blank"
+          rel="noopener noreferrer"
+        />
+      }
       aria-label="Contactar por WhatsApp"
       size="icon-lg"
       className="group fixed bottom-5 right-5 z-50 hidden size-14 rounded-full bg-brand-whatsapp text-white shadow-lg hover:scale-110 hover:bg-brand-whatsapp/90 sm:flex"

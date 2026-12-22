@@ -3,16 +3,14 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FarmasiLogo } from "@/components/logo-farmasi";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { createClient } from "@/lib/supabase/client";
+import { signInAdmin } from "./actions";
 
 export function AdminLoginScreen() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -24,52 +22,22 @@ export function AdminLoginScreen() {
     setErrorMessage(null);
     setIsSubmitting(true);
 
-    const supabase = createClient();
-
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { error } = await signInAdmin(email, password);
 
       if (error) {
-        console.error("Error al iniciar sesión en el panel administrativo", error);
-        setErrorMessage(
-          error.message === "Invalid login credentials"
-            ? "El correo o la contraseña no son correctos."
-            : "No se pudo iniciar sesión. Inténtalo de nuevo.",
-        );
+        setErrorMessage(error);
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id_user", data.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Error al verificar el rol administrativo", profileError);
-        await supabase.auth.signOut();
-        setErrorMessage(
-          "No se pudo verificar el permiso de esta cuenta. Comprueba su perfil en Supabase.",
-        );
-        return;
-      }
-
-      if (profile?.role !== "admin" && profile?.role !== "staff") {
-        await supabase.auth.signOut();
-        setErrorMessage(
-          "Esta cuenta no tiene permisos para acceder al panel administrativo.",
-        );
-        return;
-      }
-
-      router.replace("/admin");
-      router.refresh();
+      // La Server Action escribe las cookies en el servidor; una navegación
+      // completa reinicializa el cliente de Supabase y el estado de useAuth.
+      window.location.replace("/admin");
     } catch (error) {
       console.error("Error inesperado durante el inicio de sesión", error);
-      setErrorMessage("Ocurrió un error inesperado. Inténtalo de nuevo.");
+      setErrorMessage(
+        "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+      );
     } finally {
       setIsSubmitting(false);
     }

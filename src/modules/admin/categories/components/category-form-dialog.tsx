@@ -2,8 +2,12 @@
 "use client";
 
 import type { FormEvent } from "react";
-import Image from "next/image";
+import { AppImage as Image } from "@/components/app-image";
 import { Check, Upload, X } from "lucide-react";
+import {
+  isImageFileTooLarge,
+  MAX_IMAGE_SIZE_LABEL,
+} from "@/lib/image-upload";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,6 +163,10 @@ export function CategoryFormDialog({
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (!file) return;
+                    if (isImageFileTooLarge(file)) {
+                      event.currentTarget.value = "";
+                      return;
+                    }
 
                     onFormChange((current) => ({
                       ...current,
@@ -177,6 +185,9 @@ export function CategoryFormDialog({
                 {form.imageFile?.name ?? "Imagen actual"}
               </FieldDescription>
             )}
+            <FieldDescription>
+              La imagen no puede superar {MAX_IMAGE_SIZE_LABEL}.
+            </FieldDescription>
           </Field>
 
           {/* Error */}

@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, PackageSearch, ShoppingBag } from "lucide-react";
@@ -16,6 +18,13 @@ interface CatalogScreenProps {
 
 const allCategory = "Todos";
 
+function normalizeText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+}
+
 export function CatalogScreen({
   products,
   categories,
@@ -30,16 +39,20 @@ export function CatalogScreen({
   const { addItem, itemCount } = useCart();
 
   const filteredProducts = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("es");
+    const queryTerms = normalizeText(query.trim())
+      .split(/\s+/)
+      .filter(Boolean);
+
     return products.filter((product) => {
       const matchesCategory =
         activeCategory === allCategory ||
         product.category === activeCategory;
-      const matchesQuery =
-        !normalizedQuery ||
-        `${product.name_prod} ${product.category}`
-          .toLocaleLowerCase("es")
-          .includes(normalizedQuery);
+      const searchableText = normalizeText(
+        `${product.name_prod} ${product.category ?? ""} ${product.description_prod ?? ""}`,
+      );
+      const matchesQuery = queryTerms.every((term) =>
+        searchableText.includes(term),
+      );
       return matchesCategory && matchesQuery;
     });
   }, [activeCategory, query, products]);

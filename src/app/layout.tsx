@@ -11,6 +11,8 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { CartProvider } from "@/modules/cart/cart-provider";
+import { StoreSettingsProvider } from "@/modules/store/store-settings-provider";
+import { getPublicStoreSettings } from "@/lib/store-settings";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -41,11 +43,13 @@ export const metadata: Metadata = {
     "Descubre productos Farmasi de belleza, maquillaje y cuidado personal en Cuba.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const storeSettings = await getPublicStoreSettings();
+
   return (
     <html
       lang="es"
@@ -54,9 +58,11 @@ export default function RootLayout({
       className={cn(instrumentSans.variable, redHatText.variable, splineSansMono.variable, "font-sans", geist.variable)}
     >
       <body>
-        <CartProvider>
-          <SiteChrome>{children}</SiteChrome>
-        </CartProvider>
+        <StoreSettingsProvider settings={storeSettings}>
+          <CartProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </CartProvider>
+        </StoreSettingsProvider>
       </body>
     </html>
   );

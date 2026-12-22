@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { isAdminSessionExpired } from "@/lib/supabase/admin-session";
+import {
+  ADMIN_ACTIVITY_COOKIE,
+  isAdminSessionExpired,
+  parseAdminActivityTimestamp,
+} from "@/lib/supabase/admin-session";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({
@@ -41,15 +45,30 @@ export async function proxy(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (user && isAdminSessionExpired(user.last_sign_in_at)) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/admin/login";
-      loginUrl.search = "";
-      response = NextResponse.redirect(loginUrl);
+    if (user) {
+      const lastActivityAt = parseAdminActivityTimestamp(
+        request.cookies.get(ADMIN_ACTIVITY_COOKIE)?.value,
+      );
 
-      const { error } = await supabase.auth.signOut({ scope: "local" });
-      if (error) {
-        console.error("No se pudo revocar la sesión administrativa vencida", error);
+      if (isAdminSessionExpired(lastActivityAt)) {
+        const loginUrl = request.nextUrl.clone();
+        loginUrl.pathname = "/admin/login";
+        loginUrl.search = "";
+        response = NextResponse.redirect(loginUrl);
+        response.cookies.delete(ADMIN_ACTIVITY_COOKIE);
+
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) {
+          console.error(
+            "No se pudo revocar la sesión administrativa vencida",
+            error,
+          );
+        }
+      } else if (lastActivityAt == null) {
+        response.cookies.set(ADMIN_ACTIVITY_COOKIE, String(Date.now()), {
+          path: "/",
+          sameSite: "lax",
+        });
       }
     }
   }
