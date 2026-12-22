@@ -4,7 +4,6 @@ import { ArrowRight, PackageSearch, ShoppingBag } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { categories, products } from "@/data/products";
 import { useCart } from "@/modules/cart/cart-provider";
 import type { Product, Category } from "@/hooks/use-products";
 

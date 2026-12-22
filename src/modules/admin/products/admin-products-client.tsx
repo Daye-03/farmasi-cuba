@@ -16,6 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdminSummaryCard } from "@/components/common/admin-summary-card";
 import { AdminStatusNotice } from "@/components/common/admin-notice";
+import { HeaderAdmin } from "@/components/common/header-admin";
+import { NavMovil } from "@/components/common/nav-movil";
+import { AppSidebar } from "@/components/common/app-sidebar";
 import { TableProduct } from "./components/table-product";
 import { ProductFilterSelect } from "./components/product-filter-select";
 import { ProductFormDialog } from "./components/product-form-dialogo";
@@ -24,6 +27,7 @@ import {
   createProduct,
   deleteProduct,
   getAdminProducts,
+  updateProductFlag,
   updateProduct,
   type AdminProductWithImages,
   type AdminCategoryOption,
@@ -66,6 +70,8 @@ export function AdminProductsClient({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingProduct, setDeletingProduct] =
     useState<AdminProductWithImages | null>(null);
+  const [editingProduct, setEditingProduct] =
+    useState<AdminProductWithImages | null>(null);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -102,12 +108,14 @@ export function AdminProductsClient({
 
   function openCreateForm() {
     setEditingId(null);
+    setEditingProduct(null);
     setFormError("");
     setIsFormOpen(true);
   }
 
   function openEditForm(product: AdminProductWithImages) {
     setEditingId(product.product_id);
+    setEditingProduct(product);
     setFormError("");
     setIsFormOpen(true);
   }
@@ -129,6 +137,10 @@ export function AdminProductsClient({
       setNotice("Producto añadido.");
       closeForm();
       await refreshProducts();
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : "No se pudo añadir el producto.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -144,9 +156,19 @@ export function AdminProductsClient({
         setFormError(result.error);
         return;
       }
-      setNotice("Producto actualizado.");
+      setNotice(
+        "warning" in result && result.warning
+          ? result.warning
+          : "Producto actualizado.",
+      );
       closeForm();
       await refreshProducts();
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar el producto.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -155,6 +177,7 @@ export function AdminProductsClient({
   async function handleDelete() {
     if (!deletingProduct) return;
     setIsSubmitting(true);
+    setFormError("");
     try {
       const result = await deleteProduct(deletingProduct.product_id);
       if (result.error) {
@@ -162,9 +185,19 @@ export function AdminProductsClient({
         setIsSubmitting(false);
         return;
       }
-      setNotice(`"${deletingProduct.name_prod}" eliminado.`);
+      setNotice(
+        "warning" in result && result.warning
+          ? result.warning
+          : `"${deletingProduct.name_prod}" eliminado.`,
+      );
       setDeletingProduct(null);
       await refreshProducts();
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo eliminar el producto.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -179,25 +212,61 @@ export function AdminProductsClient({
           id: p.product_id,
         })),
       );
+    } else {
+      setFormError(`No se pudo actualizar la lista de productos: ${error}`);
     }
   }
 
-  function toggleProduct(
+  async function toggleProduct(
     productId: string,
     field: "available" | "featured",
   ) {
+    const product = adminProducts.find((item) => item.product_id === productId);
+    if (!product) return;
+    const nextValue = !product[field];
+
     setAdminProducts((current) =>
       current.map((product) =>
         product.product_id === productId
-          ? { ...product, [field]: !product[field] }
+          ? { ...product, [field]: nextValue }
           : product,
       ),
     );
-    setNotice(
-      field === "available"
-        ? "Disponibilidad actualizada."
-        : "Producto destacado actualizado.",
-    );
+    setNotice("");
+
+    try {
+      const result = await updateProductFlag(productId, field, nextValue);
+      if (result.error) {
+        setAdminProducts((current) =>
+          current.map((item) =>
+            item.product_id === productId
+              ? { ...item, [field]: product[field] }
+              : item,
+          ),
+        );
+        setFormError(result.error);
+        return;
+      }
+
+      setNotice(
+        field === "available"
+          ? "Disponibilidad actualizada."
+          : "Producto destacado actualizado.",
+      );
+    } catch (error) {
+      setAdminProducts((current) =>
+        current.map((item) =>
+          item.product_id === productId
+            ? { ...item, [field]: product[field] }
+            : item,
+        ),
+      );
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar el producto.",
+      );
+    }
   }
 
   const activeCriteriaCount =
@@ -208,7 +277,16 @@ export function AdminProductsClient({
   return (
     <main className="h-dvh overflow-hidden bg-[#f7f6f3] text-stone-900">
       <div className="flex h-full overflow-hidden">
+        <AppSidebar />
+
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <HeaderAdmin
+            icon={<Package size={18} aria-hidden="true" />}
+            title="Productos"
+          />
+
+          <NavMovil />
+
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
               <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -398,16 +476,19 @@ export function AdminProductsClient({
           </div>
         </div>
 
-        <ProductFormDialog
-          open={isFormOpen}
-          editingId={editingId}
-          initialCategories={initialCategories}
-          onClose={closeForm}
-          onCreate={handleCreate}
-          onUpdate={(formData) => handleUpdate(formData)}
-          isSubmitting={isSubmitting}
-          formError={formError}
-        />
+        {isFormOpen && (
+          <ProductFormDialog
+            open={isFormOpen}
+            editingId={editingId}
+            initialProduct={editingProduct}
+            initialCategories={initialCategories}
+            onClose={closeForm}
+            onCreate={handleCreate}
+            onUpdate={(formData) => handleUpdate(formData)}
+            isSubmitting={isSubmitting}
+            formError={formError}
+          />
+        )}
 
         <DeleteProductDialog
           product={deletingProduct}

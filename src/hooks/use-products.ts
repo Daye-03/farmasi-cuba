@@ -4,21 +4,23 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export interface Product {
-  id: string;
+  id: number;
   product_id: string;
   slug: string;
   name_prod: string;
   category: string | null;
+  category_id: string | null;
   price: string;
   original_price: number | null;
   image: string | null;
+  badge?: string;
   available: boolean;
   featured: boolean;
   stock_quantity: number;
   benefits: string[];
   shades: string[];
   description_prod: string | null;
-  category_prod: string | null;
+  category_prod: string[] | null;
   display_order: number;
 }
 
@@ -59,10 +61,16 @@ export function useProducts() {
         if (prodRes.error) throw prodRes.error;
         if (catRes.error) throw catRes.error;
 
+        const categoryNames = new Map(
+          (catRes.data ?? []).map((category) => [category.id, category.name]),
+        );
         setProducts(
           (prodRes.data ?? []).map((product) => ({
             ...product,
+            category:
+              categoryNames.get(product.category_id) ?? product.category,
             image: product.product_image?.image_url ?? product.image,
+            badge: product.featured ? "Destacado" : undefined,
           })),
         );
         setCategories(catRes.data ?? []);
@@ -91,16 +99,26 @@ export function useProductBySlug(slug: string) {
     async function load() {
       try {
         setLoading(true);
-        const { data, error: err } = await supabase
-          .from("products")
-          .select("*, product_image:image!Products_image_products_id_fkey(image_url)")
-          .eq("slug", slug)
-          .single();
+        const [{ data, error: productError }, { data: categories, error: categoryError }] =
+          await Promise.all([
+            supabase
+              .from("products")
+              .select("*, product_image:image!Products_image_products_id_fkey(image_url)")
+              .eq("slug", slug)
+              .single(),
+            supabase.from("categories").select("id, name").eq("active", true),
+          ]);
 
-        if (err) throw err;
+        if (productError) throw productError;
+        if (categoryError) throw categoryError;
+        const categoryName = categories?.find(
+          (category) => category.id === data.category_id,
+        )?.name;
         setProduct({
           ...data,
+          category: categoryName ?? data.category,
           image: data.product_image?.image_url ?? data.image,
+          badge: data.featured ? "Destacado" : undefined,
         });
       } catch (err) {
         console.error(`Error al cargar el producto con slug "${slug}"`, err);

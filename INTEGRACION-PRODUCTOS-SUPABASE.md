@@ -1,85 +1,69 @@
-# Integración de Productos con Supabase
+# Supabase en el panel de administración
 
-Se ha reescrito el módulo de administración de productos para que use **Supabase en tiempo real** en lugar de datos estáticos de demostración (`mock-data`).
+El panel usa Supabase Auth, Postgres y Storage. Los productos y las categorías
+se consultan y guardan en la base de datos; las imágenes se suben al bucket
+`product-images`.
 
-## ¿Qué cambió?
+## Configuración local
 
-Antes: los productos se guardaban solo en el estado local de React ("demostración"). Al recargar, se perdían.
+Configura estas variables en `.env.local` (o en el archivo de entorno local que
+ya utilice el proyecto):
 
-Ahora:
-- Los productos se **leen, crean, editan y eliminan** directamente en la tabla `products` de Supabase.
-- Las imágenes se suben a **Supabase Storage** (bucket `product-images`).
-- La imagen principal se guarda en `products.image`.
-- Una imagen de galería se guarda en la tabla `image` (nota: esa tabla tiene `products_id UNIQUE`, así que solo soporta una imagen de galería por producto en el esquema actual).
-- El catálogo público (`/catalogo`) sigue usando `use-products.ts` y ahora verá los productos que subas desde el admin.
-
-## Paso 1: Crear el bucket de Storage en Supabase
-
-Ve a tu proyecto de Supabase → **Storage** → **Buckets** → crea un bucket nuevo:
-
-- **Nombre:** `product-images`
-- **Público:** Sí (activar "Public bucket")
-
-Esto permite que las imágenes subidas tengan una URL pública accesible desde el frontend.
-
-## Paso 2: Políticas de Storage (RLS)
-
-En el mismo bucket, ve a **Políticas** y asegúrate de existir una política que permita subir archivos. Por ejemplo (para entornos de desarrollo/prototipo):
-
-```
-Nombre: insert-public
-Definición: auth.role() = 'authenticated'  (o true para público)
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
-Si el bucket es público y solo lo usas tú desde el admin autenticado, las políticas por defecto de Supabase pueden bastar. Si subes falla con error 403, revisa las políticas del bucket.
+También se acepta `NEXT_PUBLIC_SUPABASE_ANON_KEY` como alternativa a la clave
+publishable. Usa siempre la URL y la clave pública del mismo proyecto. Nunca
+uses una `service_role` en variables `NEXT_PUBLIC_*`.
 
-## Paso 3: Verificar tablas en Supabase
+Reinicia `npm run dev` cuando cambies las variables.
 
-Asegúrate de que existan estas tablas en tu base de datos:
+## Preparar el proyecto de Supabase
 
-```sql
--- Tabla products (ya existe según test.sql)
--- Tabla categories (ya existe)
--- Tabla image (ya existe, con products_id UNIQUE)
-```
+1. Vincula el CLI al proyecto y aplica todas las migraciones incluidas:
 
-Si necesitas insertar categorías desde SQL:
+   ```sh
+   npx supabase link --project-ref <project-ref>
+   npx supabase db push
+   ```
 
-```sql
-INSERT INTO categories (name, slug, active, display_order) VALUES
-  ('Maquillaje', 'maquillaje', true, 1),
-  ('Skincare', 'skincare', true, 2),
-  ('Cabello', 'cabello', true, 3),
-  ('Perfumes', 'perfumes', true, 4),
-  ('Corporal', 'corporal', true, 5),
-  ('Nutriplus', 'nutriplus', true, 6);
-```
+   Esto prepara las tablas y políticas del catálogo, el bucket de imágenes y
+   las políticas de acceso. No sustituyas estas políticas por permisos de
+   escritura públicos.
 
-## Paso 4: Variables de entorno
+2. En Supabase Auth, crea el usuario que utilizarás para entrar en
+   `/admin/login`. El perfil nuevo queda como `customer`; asígnale el rol de
+   administrador desde el SQL Editor:
 
-Verifica que tu `.env` tenga:
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id_user = (
+     select id from auth.users where email = 'tu-correo@ejemplo.com'
+   );
+   ```
 
-```
-NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
-```
+3. Si la Data API del proyecto requiere selección explícita de tablas, expón
+   las tablas `products`, `image`, `categories` y `profiles` en el esquema
+   `public`.
 
-Estas ya están configuradas en tu `.env`.
+## Uso y diagnóstico
 
-## Archivos modificados/creados
-
-| Archivo | Descripción |
-|---------|-------------|
-| `src/modules/admin/products/actions.ts` | Server Actions: createProduct, updateProduct, deleteProduct, getAdminProducts, getAdminCategories |
-| `src/modules/admin/products/admin-products-screen.tsx` | Server Component: carga datos iniciales de Supabase |
-| `src/modules/admin/products/admin-products-client.tsx` | Client Component: UI, formularios, filtros |
-| `src/modules/admin/products/components/product-form-dialogo.tsx` | Formulario que envía FormData a Server Actions |
-| `src/modules/admin/products/components/table-product.tsx` | Tabla que usa tipos de Supabase |
-| `src/modules/admin/products/components/delete-product-dialogo.tsx` | Diálogo de eliminación con estados de carga |
-| `src/app/admin/productos/page.tsx` | Importación corregida (default) |
-
-## Notas
-
-- El hook público `src/hooks/use-products.ts` ya leía de Supabase, así que el catálogo público verá automáticamente los productos que agregues desde el admin.
-- La tabla `image` tiene `products_id UNIQUE`, por lo que solo se puede registrar una imagen de galería por producto en la base de datos. Si necesitas galería múltiple, habría que crear una tabla dedicada (por ejemplo `product_images`).
-- Las imágenes se suben a Storage con nombres basados en el `product_id` (UUID), por lo que no hay colisiones de nombres.
+- `/admin/productos`: crea, edita y elimina productos; las imágenes principales
+  y de galería se guardan en Storage. Las ediciones conservan las imágenes
+  existentes cuando no se selecciona una galería nueva.
+- `/admin/categorias`: crea, edita y elimina categorías. No permite borrar una
+  categoría que todavía tenga productos asignados.
+- Los cambios de disponibilidad y de producto destacado también se guardan en
+  Supabase.
+- Las sesiones del panel administrativo vencen a los 7 días desde el último
+  inicio de sesión, aunque Supabase renueve los tokens mientras se usa la app.
+- Las cargas por el formulario están limitadas a 10 MB por imagen y 24 MB en
+  total; el bucket aplica el límite por archivo.
+- Si aparece un error de acceso, verifica que el usuario tenga rol `admin` o
+  `staff` y que las migraciones/RLS estén aplicadas. Un error 404 suele indicar
+  una tabla no expuesta en la Data API o que falta aplicar una migración.
+- El panel de ofertas y el de configuración todavía muestran datos de
+  demostración; sus cambios no se guardan en Supabase.

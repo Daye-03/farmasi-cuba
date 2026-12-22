@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import type { Product } from "@/data/products";
+import type { Product } from "@/hooks/use-products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
 

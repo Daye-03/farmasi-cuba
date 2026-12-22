@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   CircleHelp,
+  Cloud,
+  CloudOff,
   LayoutDashboard,
   Package,
   Settings,
@@ -13,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { FarmasiLogo } from "@/components/logo-farmasi";
+import { createClient } from "@/lib/supabase/client";
 import {
   Sidebar,
   SidebarContent,
@@ -39,12 +43,62 @@ const mainNavigation: {
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const [supabaseStatus, setSupabaseStatus] = useState<
+    "checking" | "connected" | "disconnected"
+  >("checking");
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+
+    async function checkConnection() {
+      try {
+        const { error } = await supabase
+          .from("products")
+          .select("product_id", { head: true })
+          .limit(1);
+
+        if (!active) return;
+        if (error) {
+          console.error("No se pudo comprobar la conexión con Supabase", error);
+          setSupabaseStatus("disconnected");
+          return;
+        }
+        setSupabaseStatus("connected");
+      } catch (error) {
+        console.error("No se pudo comprobar la conexión con Supabase", error);
+        if (active) setSupabaseStatus("disconnected");
+      }
+    }
+
+    void checkConnection();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function isActive(href: string) {
     return href === "/admin"
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
   }
+
+  const currentSectionUsesSupabase =
+    pathname === "/admin/productos" || pathname === "/admin/categorias";
+  const connectionLabel =
+    supabaseStatus === "checking"
+      ? "Comprobando Supabase…"
+      : supabaseStatus === "connected"
+        ? "Supabase conectado"
+        : "Sin conexión a Supabase";
+  const sectionMessage = currentSectionUsesSupabase
+    ? supabaseStatus === "connected"
+      ? "Los cambios de esta sección se guardan en la base de datos."
+      : "No guardes cambios hasta restablecer la conexión."
+    : pathname === "/admin/pedidos"
+      ? "El listado administrativo de pedidos todavía no está conectado."
+      : "Esta sección sigue en demostración; sus cambios no se guardan.";
 
   return (
     <SidebarProvider className="hidden h-full min-h-0 w-64 shrink-0 lg:flex">
@@ -91,13 +145,36 @@ export function AppSidebar() {
         </SidebarContent>
 
         <SidebarFooter className="mt-auto border-t border-stone-100 p-4">
-          <div className="mb-3 rounded-xl bg-[#fff6f3] p-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#8c1735]">
-              <CircleHelp size={16} aria-hidden="true" />
-              Prototipo frontend
+          <div
+            className={`mb-3 rounded-xl p-3 ${
+              supabaseStatus === "connected"
+                ? "bg-emerald-50"
+                : supabaseStatus === "disconnected"
+                  ? "bg-amber-50"
+                  : "bg-stone-50"
+            }`}
+            aria-live="polite"
+          >
+            <div
+              className={`flex items-center gap-2 text-sm font-semibold ${
+                supabaseStatus === "connected"
+                  ? "text-emerald-800"
+                  : supabaseStatus === "disconnected"
+                    ? "text-amber-900"
+                    : "text-stone-700"
+              }`}
+            >
+              {supabaseStatus === "disconnected" ? (
+                <CloudOff size={16} aria-hidden="true" />
+              ) : supabaseStatus === "checking" ? (
+                <CircleHelp size={16} aria-hidden="true" />
+              ) : (
+                <Cloud size={16} aria-hidden="true" />
+              )}
+              {connectionLabel}
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-stone-500">
-              Sin conexión a Supabase. Los cambios son temporales.
+            <p className="mt-1 text-xs leading-relaxed text-stone-600">
+              {sectionMessage}
             </p>
           </div>
           <SidebarMenu className="gap-1">

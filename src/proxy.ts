@@ -1,19 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { isAdminSessionExpired } from "@/lib/supabase/admin-session";
 
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({
+  let response = NextResponse.next({
     request: {
       headers: request.headers,
     },
   });
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error("Faltan las variables públicas de configuración de Supabase.");
-  }
+  const { url: supabaseUrl, key: supabaseKey } = getSupabaseConfig();
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -34,6 +31,29 @@ export async function proxy(request: NextRequest) {
   });
 
   await supabase.auth.getClaims();
+
+  const pathname = request.nextUrl.pathname;
+  const isProtectedAdminRoute =
+    pathname.startsWith("/admin") && pathname !== "/admin/login";
+
+  if (isProtectedAdminRoute) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user && isAdminSessionExpired(user.last_sign_in_at)) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/admin/login";
+      loginUrl.search = "";
+      response = NextResponse.redirect(loginUrl);
+
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        console.error("No se pudo revocar la sesión administrativa vencida", error);
+      }
+    }
+  }
+
   return response;
 }
 

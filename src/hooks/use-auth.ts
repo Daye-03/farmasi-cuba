@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  ADMIN_SESSION_MAX_AGE_MS,
+  isAdminSessionExpired,
+} from "@/lib/supabase/admin-session";
 
 export interface Profile {
   id_user: string;
@@ -17,6 +21,26 @@ export function useAuth() {
   useEffect(() => {
     const supabase = createClient();
     let active = true;
+    let expiryTimeout: ReturnType<typeof setTimeout> | null = null;
+
+    function clearExpiryTimeout() {
+      if (expiryTimeout) {
+        clearTimeout(expiryTimeout);
+        expiryTimeout = null;
+      }
+    }
+
+    async function expireSession() {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        console.error("No se pudo cerrar la sesión administrativa vencida", error);
+      }
+      if (active) {
+        setUser(null);
+        setProfile(null);
+        setLoading(false);
+      }
+    }
 
     async function loadProfile(userId: string) {
       try {
@@ -42,6 +66,7 @@ export function useAuth() {
       const currentUser = session?.user ?? null;
 
       if (!active) return;
+      clearExpiryTimeout();
 
       setUser(
         currentUser
@@ -55,6 +80,18 @@ export function useAuth() {
         return;
       }
 
+      if (isAdminSessionExpired(currentUser.last_sign_in_at)) {
+        void expireSession();
+        return;
+      }
+
+      const signedInAt = Date.parse(currentUser.last_sign_in_at ?? "");
+      const expiresIn =
+        signedInAt + ADMIN_SESSION_MAX_AGE_MS - Date.now();
+      expiryTimeout = setTimeout(() => {
+        void expireSession();
+      }, Math.max(0, expiresIn));
+
       setLoading(true);
       setTimeout(() => {
         if (active) void loadProfile(currentUser.id);
@@ -63,6 +100,7 @@ export function useAuth() {
 
     return () => {
       active = false;
+      clearExpiryTimeout();
       subscription.unsubscribe();
     };
   }, []);

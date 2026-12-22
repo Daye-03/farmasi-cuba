@@ -21,7 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { AdminCategoryOption } from "../actions";
+import type {
+  AdminCategoryOption,
+  AdminProductWithImages,
+} from "../actions";
 
 interface GalleryImagePreview {
   image_url: string;
@@ -32,6 +35,7 @@ interface GalleryImagePreview {
 export interface ProductFormDialogProps {
   open: boolean;
   editingId: string | null;
+  initialProduct: AdminProductWithImages | null;
   initialCategories: AdminCategoryOption[];
   onClose: () => void;
   onCreate: (formData: FormData) => void;
@@ -43,6 +47,7 @@ export interface ProductFormDialogProps {
 export function ProductFormDialog({
   open,
   editingId,
+  initialProduct,
   initialCategories,
   onClose,
   onCreate,
@@ -50,15 +55,23 @@ export function ProductFormDialog({
   isSubmitting,
   formError = "",
 }: ProductFormDialogProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [price, setPrice] = useState("");
-  const [available, setAvailable] = useState(true);
-  const [featured, setFeatured] = useState(false);
+  const [name, setName] = useState(initialProduct?.name_prod ?? "");
+  const [description, setDescription] = useState(
+    initialProduct?.description_prod ?? "",
+  );
+  const [categoryId, setCategoryId] = useState(
+    initialProduct?.category_id ?? "",
+  );
+  const [price, setPrice] = useState(initialProduct?.price ?? "");
+  const [available, setAvailable] = useState(
+    initialProduct?.available ?? true,
+  );
+  const [featured, setFeatured] = useState(
+    initialProduct?.featured ?? false,
+  );
   const [mainImageFile, setMainImageFile] = useState<File | null>(null);
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(
-    null,
+    initialProduct?.image ?? null,
   );
   const [galleryImages, setGalleryImages] = useState<GalleryImagePreview[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +144,6 @@ export function ProductFormDialog({
     event.preventDefault();
     setError(null);
     const formData = buildFormData();
-    console.log("formData", formData);
     try {
       if (editingId) {
         await onUpdate(formData);
@@ -146,6 +158,17 @@ export function ProductFormDialog({
       }
     }
   }
+
+  const displayedGallery =
+    galleryImages.length > 0
+      ? galleryImages.map((image) => ({
+          image_url: image.image_url,
+          file: image.file,
+        }))
+      : (initialProduct?.gallery ?? []).map((image) => ({
+          image_url: image.image_url,
+          file: null,
+        }));
 
   return (
     <Dialog
@@ -328,16 +351,16 @@ export function ProductFormDialog({
             </div>
           </div>
 
-          {galleryImages.length > 0 && (
+          {displayedGallery.length > 0 && (
             <div className="space-y-2">
               <p className="text-sm font-semibold">
                 Galería de imágenes
                 <span className="ml-1 text-xs font-normal text-stone-400">
-                  ({galleryImages.length})
+                  ({displayedGallery.length})
                 </span>
               </p>
               <ul className="flex flex-wrap gap-3" aria-label="Imágenes de galería">
-                {galleryImages.map((image, index) => (
+                {displayedGallery.map((image, index) => (
                   <li
                     key={`${image.image_url}-${index}`}
                     className="relative size-20 overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
@@ -350,16 +373,18 @@ export function ProductFormDialog({
                       sizes="80px"
                       className="object-cover"
                     />
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      aria-label={`Quitar imagen ${index + 1}`}
-                      onClick={() => removeGalleryImage(index)}
-                      className="absolute right-1 top-1 size-6 rounded-full bg-white/95 text-stone-700 shadow-sm hover:bg-white"
-                    >
-                      <X size={13} aria-hidden="true" />
-                    </Button>
+                    {image.file && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        aria-label={`Quitar imagen ${index + 1}`}
+                        onClick={() => removeGalleryImage(index)}
+                        className="absolute right-1 top-1 size-6 rounded-full bg-white/95 text-stone-700 shadow-sm hover:bg-white"
+                      >
+                        <X size={13} aria-hidden="true" />
+                      </Button>
+                    )}
                   </li>
                 ))}
               </ul>

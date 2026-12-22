@@ -26,9 +26,10 @@ export interface CategoryForm {
 
 interface CategoryFormDialogProps {
   open: boolean;
-  editingId: number | null;
+  editingId: string | null;
   form: CategoryForm;
   formError: string;
+  isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onFormChange: (updater: (current: CategoryForm) => CategoryForm) => void;
@@ -40,6 +41,7 @@ export function CategoryFormDialog({
   editingId,
   form,
   formError,
+  isSubmitting,
   onClose,
   onSubmit,
   onFormChange,
@@ -78,6 +80,7 @@ export function CategoryFormDialog({
             variant="ghost"
             size="icon"
             onClick={onClose}
+            disabled={isSubmitting}
             aria-label="Cerrar formulario"
             className="size-10 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200"
           >
@@ -192,6 +195,7 @@ export function CategoryFormDialog({
               type="button"
               variant="outline"
               onClick={onClose}
+              disabled={isSubmitting}
               className="h-11 rounded-xl px-5 text-sm font-semibold text-stone-600 hover:bg-stone-50"
             >
               Cancelar
@@ -199,13 +203,16 @@ export function CategoryFormDialog({
 
             <Button
               type="submit"
+              disabled={isSubmitting}
               className="h-11 rounded-xl bg-[#b80035] px-5 text-sm font-bold text-white hover:bg-[#9d002c]"
             >
               <Check size={17} aria-hidden="true" />
 
-              {editingId !== null
-                ? "Guardar cambios"
-                : "Crear categoría"}
+              {isSubmitting
+                ? "Guardando…"
+                : editingId !== null
+                  ? "Guardar cambios"
+                  : "Crear categoría"}
             </Button>
           </div>
 

@@ -7,47 +7,41 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import {
-  Package,
-  Plus,
-  Search,
-  Tags,
-} from "lucide-react";
+import { Package, Plus, Search, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdminSummaryCard } from "@/components/common/admin-summary-card";
-import {
-  AdminDemoNotice,
-  AdminStatusNotice,
-} from "@/components/common/admin-notice";
-import {
-  demoCategoryData,
-  demoProductData,
-  type AdminCategory,
-} from "@/modules/admin/mock-data";
-
+import { AdminStatusNotice } from "@/components/common/admin-notice";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
+import { AppSidebar } from "@/components/common/app-sidebar";
+import {
+  deleteAdminCategory,
+  getAdminCategoryRecords,
+  saveAdminCategory,
+} from "./actions";
 import {
   CategoryFormDialog,
   type CategoryForm,
 } from "./components/category-form-dialog";
 import { CategoryList } from "./components/category-list";
 import { DeleteCategoryDialog } from "./components/delete-category-dialog";
-import { AppSidebar } from "@/components/common/app-sidebar";
+import type { AdminCategory } from "./types";
 
 const emptyForm: CategoryForm = { name: "", image: "", imageFile: null };
 
 export function AdminCategoriesScreen() {
-  const [adminCategories, setAdminCategories] =
-    useState<AdminCategory[]>(demoCategoryData);
+  const [adminCategories, setAdminCategories] = useState<AdminCategory[]>([]);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<CategoryForm>(emptyForm);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingCategory, setDeletingCategory] =
     useState<AdminCategory | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const [dataError, setDataError] = useState("");
   const [notice, setNotice] = useState("");
   const objectUrls = useRef(new Set<string>());
 
@@ -58,6 +52,35 @@ export function AdminCategoriesScreen() {
     [],
   );
 
+  useEffect(() => {
+    let active = true;
+    getAdminCategoryRecords()
+      .then(({ categories, error }) => {
+        if (!active) return;
+        if (error) {
+          setDataError(error);
+          return;
+        }
+        setAdminCategories(categories);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setDataError(
+            error instanceof Error
+              ? error.message
+              : "No se pudieron cargar las categorías.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const visibleCategories = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("es");
     return adminCategories.filter((category) =>
@@ -65,10 +88,11 @@ export function AdminCategoriesScreen() {
     );
   }, [adminCategories, search]);
 
-  function getProductCount(categoryId: number) {
-    return demoProductData.filter(
-      (product) => product.category_id === categoryId,
-    ).length;
+  function getProductCount(categoryId: string) {
+    return (
+      adminCategories.find((category) => category.id === categoryId)
+        ?.productCount ?? 0
+    );
   }
 
   const deletingProductCount = deletingCategory
@@ -93,7 +117,7 @@ export function AdminCategoriesScreen() {
     setForm({
       name: category.name,
       image: category.image,
-      imageFile: category.imageFile ?? null,
+      imageFile: null,
     });
     setFormError("");
     setIsFormOpen(true);
@@ -104,7 +128,19 @@ export function AdminCategoriesScreen() {
     setFormError("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function refreshCategories() {
+    const result = await getAdminCategoryRecords();
+    if (result.error) {
+      setDataError(result.error);
+      return false;
+    }
+
+    setDataError("");
+    setAdminCategories(result.categories);
+    return true;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = form.name.trim();
 
@@ -127,30 +163,42 @@ export function AdminCategoriesScreen() {
       return;
     }
 
-    const record = {
-      name,
-      image: form.image,
-      imageFile: form.imageFile ?? undefined,
-    };
+    const formData = new FormData();
+    formData.set("name", name);
+    if (form.imageFile) formData.set("image", form.imageFile);
 
-    if (editingId !== null) {
-      setAdminCategories((current) =>
-        current.map((category) =>
-          category.id === editingId ? { ...category, ...record } : category,
-        ),
+    setIsSubmitting(true);
+    setFormError("");
+    try {
+      const result = await saveAdminCategory(editingId, formData);
+      if (result.error) {
+        setFormError(result.error);
+        return;
+      }
+
+      closeForm();
+      const refreshed = await refreshCategories();
+      setNotice(
+        "warning" in result && result.warning
+          ? result.warning
+          : refreshed
+            ? editingId
+              ? "Categoría actualizada."
+              : "Categoría añadida."
+            : "La categoría se guardó, pero no se pudo actualizar la lista.",
       );
-      setNotice("Categoría actualizada en la demostración.");
-    } else {
-      const id =
-        Math.max(0, ...adminCategories.map((category) => category.id)) + 1;
-      setAdminCategories((current) => [...current, { ...record, id }]);
-      setNotice("Categoría añadida a la demostración.");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo guardar la categoría.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    closeForm();
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deletingCategory) return;
     if (getProductCount(deletingCategory.id) > 0) {
       setNotice("Reasigna sus productos antes de eliminar esta categoría.");
@@ -158,11 +206,34 @@ export function AdminCategoriesScreen() {
       return;
     }
 
-    setAdminCategories((current) =>
-      current.filter((category) => category.id !== deletingCategory.id),
-    );
-    setNotice(`"${deletingCategory.name}" se eliminó de la demostración.`);
-    setDeletingCategory(null);
+    setIsSubmitting(true);
+    setFormError("");
+    try {
+      const result = await deleteAdminCategory(deletingCategory.id);
+      if (result.error) {
+        setFormError(result.error);
+        return;
+      }
+
+      const name = deletingCategory.name;
+      setDeletingCategory(null);
+      const refreshed = await refreshCategories();
+      setNotice(
+        "warning" in result && result.warning
+          ? result.warning
+          : refreshed
+            ? `"${name}" se eliminó.`
+            : `"${name}" se eliminó, pero no se pudo actualizar la lista.`,
+      );
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo eliminar la categoría.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -171,7 +242,10 @@ export function AdminCategoriesScreen() {
         <AppSidebar />
 
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <HeaderAdmin icon={<Tags size={18} aria-hidden="true" />} title="Categorías" />
+          <HeaderAdmin
+            icon={<Tags size={18} aria-hidden="true" />}
+            title="Categorías"
+          />
 
           <NavMovil />
 
@@ -192,6 +266,7 @@ export function AdminCategoriesScreen() {
                 <Button
                   type="button"
                   onClick={openCreateForm}
+                  disabled={isLoading || isSubmitting}
                   className="h-11 rounded-xl bg-[#b80035] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#9d002c]"
                 >
                   <Plus size={18} aria-hidden="true" />
@@ -199,15 +274,22 @@ export function AdminCategoriesScreen() {
                 </Button>
               </div>
 
-              <AdminDemoNotice>
-                <strong>Vista de demostración:</strong> el modelo propuesto usa
-                una tabla de categorías relacionada con{" "}
-                <code className="rounded bg-amber-100 px-1">
-                  products.category_id
-                </code>
-                . La relación aún no está conectada a Supabase.
-              </AdminDemoNotice>
-
+              {dataError && (
+                <p
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  Error al conectar con Supabase: {dataError}
+                </p>
+              )}
+              {formError && !isFormOpen && (
+                <p
+                  role="alert"
+                  className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {formError}
+                </p>
+              )}
               {notice && (
                 <AdminStatusNotice onDismiss={() => setNotice("")}>
                   {notice}
@@ -218,19 +300,18 @@ export function AdminCategoriesScreen() {
                 <AdminSummaryCard
                   label="Categorías"
                   value={String(adminCategories.length)}
-                  detail="Líneas en la demostración"
+                  detail="Categorías activas en Supabase"
                   icon={<Tags size={18} />}
                 />
                 <AdminSummaryCard
                   label="Productos asignados"
                   value={String(
                     adminCategories.reduce(
-                      (total, category) =>
-                        total + getProductCount(category.id),
+                      (total, category) => total + category.productCount,
                       0,
                     ),
                   )}
-                  detail="Asignaciones en el catálogo base"
+                  detail="Productos en el catálogo"
                   icon={<Package size={18} />}
                   accent="purple"
                 />
@@ -253,15 +334,21 @@ export function AdminCategoriesScreen() {
                 </div>
               </div>
 
-              <CategoryList
-                categories={visibleCategories}
-                getProductCount={getProductCount}
-                onEdit={openEditForm}
-                onDelete={setDeletingCategory}
-              />
+              {isLoading ? (
+                <p className="py-12 text-center text-sm text-stone-500">
+                  Cargando categorías…
+                </p>
+              ) : (
+                <CategoryList
+                  categories={visibleCategories}
+                  getProductCount={getProductCount}
+                  onEdit={openEditForm}
+                  onDelete={setDeletingCategory}
+                />
+              )}
 
               <p className="mt-6 text-center text-[11px] text-stone-400">
-                FARMASI Cuba · Panel administrativo · Prototipo de interfaz
+                FARMASI Cuba · Panel administrativo · Categorías en Supabase
               </p>
             </div>
           </div>
@@ -273,6 +360,7 @@ export function AdminCategoriesScreen() {
         editingId={editingId}
         form={form}
         formError={formError}
+        isSubmitting={isSubmitting}
         onClose={closeForm}
         onSubmit={handleSubmit}
         onFormChange={setForm}
@@ -282,6 +370,7 @@ export function AdminCategoriesScreen() {
       <DeleteCategoryDialog
         category={deletingCategory}
         assignedProductCount={deletingProductCount}
+        isSubmitting={isSubmitting}
         onCancel={() => setDeletingCategory(null)}
         onConfirm={confirmDelete}
       />

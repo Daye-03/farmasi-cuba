@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { products } from "@/data/products";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useCart } from "@/modules/cart/cart-provider";
 import type { Product } from "@/hooks/use-products";
@@ -43,11 +42,10 @@ export function OrderScreen({
   creating,
   orderError,
 }: OrderScreenProps) {
-  const { items, itemCount, updateQuantity } = useCart();
+  const { items, itemCount, updateQuantity, clearCart } = useCart();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerNote, setCustomerNote] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -113,7 +111,6 @@ export function OrderScreen({
       return;
     }
 
-    setSubmitting(true);
     setSubmitError(null);
 
     const orderItems = orderLines.map((item) => {
@@ -139,13 +136,12 @@ export function OrderScreen({
       );
       if (result.success) {
         setSubmitted(true);
+        clearCart();
       } else {
         setSubmitError(result.error ?? "Error al crear el pedido.");
       }
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Error al crear el pedido.");
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -174,6 +170,16 @@ export function OrderScreen({
         </Badge>
       </div>
 
+      {submitted && (
+        <p
+          role="status"
+          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          Tu pedido quedó registrado. También puedes enviar los detalles por
+          WhatsApp.
+        </p>
+      )}
+
       {orderLines.length === 0 ? (
         <section className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card p-8 text-center">
           <ShoppingBag
@@ -200,8 +206,8 @@ export function OrderScreen({
           <section aria-label="Productos seleccionados" className="space-y-3">
             {orderLines.map((item) => {
               const label = item.shade
-                ? `${item.product.name} (${item.shade})`
-                : item.product.name;
+                ? `${item.product.name_prod} (${item.shade})`
+                : item.product.name_prod;
               return (
                 <Card
                   key={`${item.productId}-${item.shade ?? ""}`}
@@ -209,8 +215,8 @@ export function OrderScreen({
                 >
                   <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-24">
                     <Image
-                      src={item.product.image}
-                      alt={item.product.name}
+                      src={item.product.image ?? "/images/products/placeholder.jpg"}
+                      alt={item.product.name_prod}
                       fill
                       sizes="96px"
                       className="object-cover"
@@ -219,10 +225,10 @@ export function OrderScreen({
                   <CardContent className="min-w-0 flex-1 p-0">
                     <h2 className="line-clamp-2 font-semibold">{label}</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      ${item.product.price.toFixed(2)} c/u
+                      ${(parseFloat(item.product.price) || 0).toFixed(2)} c/u
                     </p>
                     <p className="mt-1 font-mono font-bold text-primary">
-                      ${(item.product.price * item.quantity).toFixed(2)}
+                      ${((parseFloat(item.product.price) || 0) * item.quantity).toFixed(2)}
                     </p>
                   </CardContent>
                   <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
@@ -286,6 +292,17 @@ export function OrderScreen({
                 />
               </label>
               <label className="text-sm font-semibold">
+                Tu teléfono
+                <Input
+                  type="tel"
+                  value={customerPhone}
+                  onChange={(event) => setCustomerPhone(event.target.value)}
+                  placeholder="Ej. +53 5 123 4567"
+                  autoComplete="tel"
+                  className="mt-1.5 h-11 w-full rounded-xl border-border bg-card px-3 py-2.5 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
                 Nota opcional
                 <Input
                   value={customerNote}
@@ -307,6 +324,22 @@ export function OrderScreen({
                 ${total.toFixed(2)}
               </span>
             </div>
+            <Button
+              type="button"
+              onClick={handleSubmit}
+              disabled={creating || isEmpty || submitted}
+              className="mt-4 min-h-12 w-full rounded-full px-5"
+            >
+              {creating ? "Guardando pedido…" : "Registrar pedido"}
+            </Button>
+            {(submitError || orderError) && (
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {submitError ?? orderError}
+              </p>
+            )}
             <Button
               nativeButton={false}
               render={<a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" />}

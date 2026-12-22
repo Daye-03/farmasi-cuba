@@ -1,13 +1,10 @@
 import { Package } from "lucide-react";
-import { AdminSummaryCard } from "@/components/common/admin-summary-card";
 import { HeaderAdmin } from "@/components/common/header-admin";
 import { NavMovil } from "@/components/common/nav-movil";
 import { AppSidebar } from "@/components/common/app-sidebar";
 import {
   getAdminCategories,
   getAdminProducts,
-  type AdminProductWithImages,
-  type AdminCategoryOption,
 } from "./actions";
 import { AdminProductsClient } from "./admin-products-client";
 
@@ -17,7 +14,8 @@ export default async function AdminProductsScreen() {
     getAdminCategories(),
   ]);
 
-  if (productsData.error) {
+  if (productsData.error || categoriesData.error) {
+    const error = productsData.error ?? categoriesData.error;
     return (
       <main className="h-dvh overflow-hidden bg-[#f7f6f3] text-stone-900">
         <div className="flex h-full overflow-hidden">
@@ -31,7 +29,7 @@ export default async function AdminProductsScreen() {
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
                 <p className="text-destructive">
-                  Error al cargar productos: {productsData.error}
+                  Error al conectar con Supabase: {error}
                 </p>
               </div>
             </div>

@@ -8,11 +8,12 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AdminCategory } from "@/modules/admin/mock-data";
+import type { AdminCategory } from "../types";
 
 interface DeleteCategoryDialogProps {
   category: AdminCategory | null;
   assignedProductCount: number;
+  isSubmitting: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -20,6 +21,7 @@ interface DeleteCategoryDialogProps {
 export function DeleteCategoryDialog({
   category,
   assignedProductCount,
+  isSubmitting,
   onCancel,
   onConfirm,
 }: DeleteCategoryDialogProps) {
@@ -64,7 +66,7 @@ export function DeleteCategoryDialog({
             </>
           ) : (
             <>
-              Se quitará <strong>{category?.name}</strong> de esta demostración.
+              Se eliminará <strong>{category?.name}</strong> del catálogo.
             </>
           )}
         </DialogDescription>
@@ -73,6 +75,7 @@ export function DeleteCategoryDialog({
             type="button"
             variant="outline"
             onClick={onCancel}
+            disabled={isSubmitting}
             className="h-11 rounded-xl px-5 text-sm font-semibold text-stone-600 hover:bg-stone-50"
           >
             Cancelar
@@ -81,13 +84,15 @@ export function DeleteCategoryDialog({
             type="button"
             variant="destructive"
             onClick={onConfirm}
-            disabled={assignedProductCount > 0}
+            disabled={assignedProductCount > 0 || isSubmitting}
             className="h-11 rounded-xl px-5 text-sm font-bold"
           >
             <Trash2 size={16} aria-hidden="true" />
             {assignedProductCount > 0
               ? "Reasigna primero"
-              : "Eliminar categoría"}
+              : isSubmitting
+                ? "Eliminando…"
+                : "Eliminar categoría"}
           </Button>
         </div>
       </DialogContent>

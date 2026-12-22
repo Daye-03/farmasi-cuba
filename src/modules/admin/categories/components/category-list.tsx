@@ -3,11 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Pencil, Tags, Trash2 } from "lucide-react";
-import type { AdminCategory } from "@/modules/admin/mock-data";
+import type { AdminCategory } from "../types";
 
 interface CategoryListProps {
   categories: AdminCategory[];
-  getProductCount: (categoryId: number) => number;
+  getProductCount: (categoryId: string) => number;
   onEdit: (category: AdminCategory) => void;
   onDelete: (category: AdminCategory) => void;
 }
@@ -37,7 +37,7 @@ export function CategoryList({
             >
               <div className="relative aspect-[16/8] overflow-hidden bg-stone-100">
                 <Image
-                  src={category.image}
+                  src={category.image || "/images/categories/skincare.jpg"}
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1279px) 50vw, 33vw"
